@@ -9,280 +9,235 @@
              (Chapter) whose prefix word + numbering scheme are configured here.
              The number itself is render-derived (position among Chapter-type
              sections), so it is never stored or entered. -->
-        <button
-          class="accordion-header"
-          :class="{ active: openSectionId === 'chapter-naming' }"
-          :aria-expanded="openSectionId === 'chapter-naming'"
-          aria-controls="general-options-chapter-naming"
-          @click="toggleSection('chapter-naming')"
-        >
-          <span>Chapter Naming</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'chapter-naming' }">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
         <!-- The live collapsed-state signal is the hidden attribute, read live by
      the unit layer. The author display: grid !important must outrank the UA
      [hidden] rule, which WebKit ships as !important. Collapse animates
      grid-template-rows and visibility, never display. -->
-        <div
+        <AccordionSection
           id="general-options-chapter-naming"
-          class="accordion-body"
-          :class="{ collapsed: openSectionId !== 'chapter-naming' }"
-          style="display: grid !important"
-          :hidden="openSectionId !== 'chapter-naming'"
+          label="Chapter Naming"
+          :open="openSectionId === 'chapter-naming'"
+          @toggle="toggleSection('chapter-naming')"
         >
-          <div class="accordion-inner">
-              <label class="drawer-label">Prefix</label>
-              <input
-                class="drawer-input"
-                :value="sectionFormat.sectionFormat.prefix"
-                @input="e => sectionFormat.setFormat({ prefix: e.target.value })"
-              />
-              <label class="drawer-label">Numbering</label>
-              <select
-                class="drawer-input"
-                :value="sectionFormat.sectionFormat.numbering"
-                @change="e => sectionFormat.setFormat({ numbering: e.target.value })"
-              >
-                <option value="arabic">Arabic (1, 2, 3)</option>
-                <option value="roman">Roman (I, II, III)</option>
-              </select>
-              <div class="drawer-preview">
-                <span class="drawer-label">Preview</span>
-                <div class="preview-text">{{ previewTitle }}</div>
-              </div>
+          <label class="drawer-label">Prefix</label>
+          <input
+            class="drawer-input"
+            :value="sectionFormat.sectionFormat.prefix"
+            @input="e => sectionFormat.setFormat({ prefix: e.target.value })"
+          />
+          <label class="drawer-label">Numbering</label>
+          <select
+            class="drawer-input"
+            :value="sectionFormat.sectionFormat.numbering"
+            @change="e => sectionFormat.setFormat({ numbering: e.target.value })"
+          >
+            <option value="arabic">Arabic (1, 2, 3)</option>
+            <option value="roman">Roman (I, II, III)</option>
+          </select>
+          <div class="drawer-preview">
+            <span class="drawer-label">Preview</span>
+            <div class="preview-text">{{ previewTitle }}</div>
           </div>
-        </div>
+        </AccordionSection>
 
         <!-- Document Info accordion -->
-        <button
-          class="accordion-header"
-          :class="{ active: openSectionId === 'document-info' }"
-          :aria-expanded="openSectionId === 'document-info'"
-          aria-controls="general-options-document-info"
-          @click="toggleSection('document-info')"
-        >
-          <span>Document Info</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'document-info' }">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        <div
+        <AccordionSection
           id="general-options-document-info"
-          class="accordion-body"
-          :class="{ collapsed: openSectionId !== 'document-info' }"
-          style="display: grid !important"
-          :hidden="openSectionId !== 'document-info'"
+          label="Document Info"
+          :open="openSectionId === 'document-info'"
+          @toggle="toggleSection('document-info')"
         >
-          <div class="accordion-inner">
-              <label class="drawer-label">Title</label>
-              <input class="drawer-input" :value="store.doc?.title || ''" @input="e => { store.doc.title = e.target.value; store.markModified() }" />
-              <label class="drawer-label">Author</label>
-              <input class="drawer-input" :value="store.doc?.author || ''" @input="e => { store.doc.author = e.target.value; store.markModified() }" />
-              <label class="drawer-label">Contact Info</label>
-              <textarea class="drawer-textarea" :value="store.doc?.authorContact || ''" @input="e => { store.doc.authorContact = e.target.value; store.markModified() }" rows="4" />
-              <div class="drawer-check">
-                <input id="toc" type="checkbox" :checked="store.doc?.hasTOC" @change="e => { store.doc.hasTOC = e.target.checked; store.markModified() }" />
-                <label for="toc">Table of Contents</label>
-              </div>
+          <label class="drawer-label">Title</label>
+          <input class="drawer-input" :value="store.doc?.title || ''" @input="e => { store.doc.title = e.target.value; store.markModified() }" />
+          <label class="drawer-label">Author</label>
+          <input class="drawer-input" :value="store.doc?.author || ''" @input="e => { store.doc.author = e.target.value; store.markModified() }" />
+          <label class="drawer-label">Contact Info</label>
+          <textarea class="drawer-textarea" :value="store.doc?.authorContact || ''" @input="e => { store.doc.authorContact = e.target.value; store.markModified() }" rows="4" />
+          <div class="drawer-check">
+            <input id="toc" type="checkbox" :checked="store.doc?.hasTOC" @change="e => { store.doc.hasTOC = e.target.checked; store.markModified() }" />
+            <label for="toc">Table of Contents</label>
           </div>
-        </div>
+        </AccordionSection>
 
         <!-- AI Assistant accordion — BYOK provider config. Endpoint + model +
              optional API key for any OpenAI-compatible server (Ollama local,
              Ollama Cloud, etc.). Bound to the useLlmSettings singleton so the
              Assistant panel sees changes immediately. -->
-        <button
-          class="accordion-header"
-          :class="{ active: openSectionId === 'ai-assistant' }"
-          :aria-expanded="openSectionId === 'ai-assistant'"
-          aria-controls="general-options-ai-assistant"
-          @click="toggleSection('ai-assistant')"
-        >
-          <span>AI Assistant</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'ai-assistant' }">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        <div
+        <AccordionSection
           id="general-options-ai-assistant"
-          class="accordion-body"
-          :class="{ collapsed: openSectionId !== 'ai-assistant' }"
-          style="display: grid !important"
-          :hidden="openSectionId !== 'ai-assistant'"
+          label="AI Assistant"
+          :open="openSectionId === 'ai-assistant'"
+          @toggle="toggleSection('ai-assistant')"
         >
-          <div class="accordion-inner">
-              <label class="drawer-label">Endpoint</label>
-              <input
-                class="drawer-input"
-                :value="llmSettings.settings.endpoint"
-                @input="e => llmSettings.setSettings({ endpoint: e.target.value })"
-                placeholder="http://localhost:11434"
-              />
+          <label class="drawer-label">Endpoint</label>
+          <input
+            class="drawer-input"
+            :value="llmSettings.settings.endpoint"
+            @input="e => llmSettings.setSettings({ endpoint: e.target.value })"
+            placeholder="http://localhost:11434"
+          />
 
-              <label class="drawer-label">
-                Model
-                <button class="ai-refresh-btn" @click="fetchModelList" :disabled="modelsLoading" title="Refresh model list">
-                  {{ modelsLoading ? '…' : '↻' }}
-                </button>
-              </label>
-              <select
-                class="drawer-input"
-                :value="llmSettings.settings.model"
-                @change="e => llmSettings.setModel(e.target.value)"
-              >
-                <option value="" disabled>Choose a model…</option>
-                <option v-for="name in modelList" :key="name" :value="name">{{ name }}</option>
-              </select>
-              <p v-if="modelsError" class="ai-error">{{ modelsError }}</p>
+          <label class="drawer-label">
+            Model
+            <button class="ai-refresh-btn" @click="fetchModelList" :disabled="modelsLoading" title="Refresh model list">
+              {{ modelsLoading ? '…' : '↻' }}
+            </button>
+          </label>
+          <select
+            class="drawer-input"
+            :value="llmSettings.settings.model"
+            @change="e => llmSettings.setModel(e.target.value)"
+          >
+            <option value="" disabled>Choose a model…</option>
+            <option v-for="name in modelList" :key="name" :value="name">{{ name }}</option>
+          </select>
+          <p v-if="modelsError" class="ai-error">{{ modelsError }}</p>
 
-              <!-- Embeddings (RAG retrieval, Phase 4) use their own endpoint and
-                   key, separate from chat. Ollama Cloud hosts only chat models,
-                   so a writer on Cloud for chat runs a local Ollama for
-                   embeddings models. Defaults: local Ollama, no key. -->
-              <label class="drawer-label">Embeddings endpoint</label>
-              <input
-                class="drawer-input"
-                :value="llmSettings.settings.embeddingsEndpoint"
-                @input="e => llmSettings.setSettings({ embeddingsEndpoint: e.target.value })"
-                placeholder="http://localhost:11434"
-              />
-              <label class="drawer-label">Embeddings API key (optional — empty for local Ollama)</label>
-              <input
-                class="drawer-input"
-                type="password"
-                :value="llmSettings.settings.embeddingsApiKey"
-                @input="e => llmSettings.setSettings({ embeddingsApiKey: e.target.value })"
-                placeholder="Empty for local Ollama"
-              />
-              <label class="drawer-label">Embeddings model</label>
-              <input
-                class="drawer-input"
-                :value="llmSettings.settings.embeddingsModel"
-                @input="e => llmSettings.setSettings({ embeddingsModel: e.target.value })"
-                placeholder="nomic-embed-text"
-              />
-              <p class="ai-context-hint">
-                Turns manuscript passages into vectors so the assistant can read only
-                the parts relevant to a question (Phase 4). Ollama Cloud doesn't host
-                embeddings models — point the endpoint above at a local Ollama and
-                pull the model there (e.g. ollama pull nomic-embed-text). Test it
-                below before relying on it.
-              </p>
-              <button class="ai-test-btn" @click="testEmbeddings" :disabled="testingEmbeddings">
-                {{ testingEmbeddings ? 'Testing…' : 'Test embeddings' }}
-              </button>
-              <p v-if="embeddingsTestResult" class="ai-test-result" :class="{ ok: embeddingsTestOk }">
-                {{ embeddingsTestResult }}
-              </p>
+          <!-- Embeddings (RAG retrieval, Phase 4) use their own endpoint and
+               key, separate from chat. Ollama Cloud hosts only chat models,
+               so a writer on Cloud for chat runs a local Ollama for
+               embeddings models. Defaults: local Ollama, no key. -->
+          <label class="drawer-label">Embeddings endpoint</label>
+          <input
+            class="drawer-input"
+            :value="llmSettings.settings.embeddingsEndpoint"
+            @input="e => llmSettings.setSettings({ embeddingsEndpoint: e.target.value })"
+            placeholder="http://localhost:11434"
+          />
+          <label class="drawer-label">Embeddings API key (optional — empty for local Ollama)</label>
+          <input
+            class="drawer-input"
+            type="password"
+            :value="llmSettings.settings.embeddingsApiKey"
+            @input="e => llmSettings.setSettings({ embeddingsApiKey: e.target.value })"
+            placeholder="Empty for local Ollama"
+          />
+          <label class="drawer-label">Embeddings model</label>
+          <input
+            class="drawer-input"
+            :value="llmSettings.settings.embeddingsModel"
+            @input="e => llmSettings.setSettings({ embeddingsModel: e.target.value })"
+            placeholder="nomic-embed-text"
+          />
+          <p class="ai-context-hint">
+            Turns manuscript passages into vectors so the assistant can read only
+            the parts relevant to a question (Phase 4). Ollama Cloud doesn't host
+            embeddings models — point the endpoint above at a local Ollama and
+            pull the model there (e.g. ollama pull nomic-embed-text). Test it
+            below before relying on it.
+          </p>
+          <button class="ai-test-btn" @click="testEmbeddings" :disabled="testingEmbeddings">
+            {{ testingEmbeddings ? 'Testing…' : 'Test embeddings' }}
+          </button>
+          <p v-if="embeddingsTestResult" class="ai-test-result" :class="{ ok: embeddingsTestOk }">
+            {{ embeddingsTestResult }}
+          </p>
 
-              <!-- Manuscript index opt-in (Phase 4.3). When on, a background job
-                   re-chunks and re-embeds the manuscript ~1.5s after each edit,
-                   keeping Rust's in-memory vector store current. Phase 4.4 feeds
-                   the assistant only the relevant passages instead of the whole
-                   manuscript. Off by default: a writer without a local Ollama
-                   isn't peppered with failing embedding calls. The status line
-                   below makes the index observable before retrieval is wired
-                   in. Toggling on triggers an immediate full build. -->
-              <div class="drawer-check">
-                <input
-                  id="embeddings-enabled"
-                  type="checkbox"
-                  :checked="llmSettings.settings.embeddingsEnabled"
-                  @change="e => llmSettings.setSettings({ embeddingsEnabled: e.target.checked })"
-                />
-                <label for="embeddings-enabled">Enable manuscript index for document-aware chat</label>
-              </div>
-              <p class="ai-context-hint index-status" :class="indexStatusClass">
-                {{ indexStatusText }}
-              </p>
-
-              <!-- Manuscript summaries (Phase 4.8). Generates a 2–3 sentence neutral
-                   recap per section and stores them in the durable sidecar, one
-                   LLM call each, user-triggered. The Summaries Feedback Target
-                   injects a compact semantic grasp of the book as context.
-                   Reading is free, generating costs tokens. Mirrors the
-                   embeddings index-status block above. Generate covers every
-                   section. Refresh stale covers only sections whose text
-                   changed since their recap. Buttons disable while a generation
-                   loop is in flight. -->
-              <div class="drawer-check summaries-control">
-                <span class="summaries-label">Manuscript summaries</span>
-                <div class="summaries-buttons">
-                  <button
-                    class="ai-test-btn"
-                    :disabled="!summaries || summaries.summariesBusy"
-                    @click="summaries && summaries.generateSummaries()"
-                  >
-                    {{ summaries && summaries.summaryStatus === 'generating' ? 'Generating…' : 'Generate summaries' }}
-                  </button>
-                  <button
-                    class="ai-test-btn"
-                    :disabled="!summaries || summaries.summariesBusy"
-                    @click="summaries && summaries.refreshStaleSummaries()"
-                  >
-                    Refresh stale
-                  </button>
-                </div>
-                <p class="ai-context-hint index-status" :class="summaryStatusClass">
-                  {{ summaryStatusText }}
-                </p>
-              </div>
-
-              <label class="drawer-label">API Key (optional — required for Ollama Cloud)</label>
-              <input
-                class="drawer-input"
-                type="password"
-                :value="llmSettings.settings.apiKey"
-                @input="e => llmSettings.setSettings({ apiKey: e.target.value })"
-                placeholder="Empty for local Ollama"
-              />
-
-              <label class="drawer-label">Temperature (0–1, blank = server default)</label>
-              <input
-                class="drawer-input"
-                type="number"
-                min="0"
-                max="1"
-                step="0.1"
-                :value="llmSettings.settings.temperature ?? ''"
-                @input="e => {
-                  const v = e.target.value
-                  llmSettings.setSettings({ temperature: v === '' ? null : Number(v) })
-                }"
-              />
-
-              <label class="drawer-label">Context length (tokens — used for the panel's usage readout)</label>
-              <input
-                class="drawer-input"
-                type="number"
-                min="512"
-                step="512"
-                :value="llmSettings.settings.contextLength"
-                @input="e => {
-                  const v = Number(e.target.value)
-                  // Empty/non-numeric input falls back to the default rather than
-                  // persisting NaN or 0 (which would make the readout divide-by-zero
-                  // or show a nonsensical window).
-                  llmSettings.setSettings({ contextLength: v >= 512 ? v : 8192 })
-                }"
-              />
-              <p class="ai-context-hint">
-                The model's context window can't be auto-detected from the server, so
-                set it here. The Assistant panel shows how much of it your assembled
-                request consumes. 8192 fits common local models; raise it for a
-                larger-context model.
-              </p>
-
-              <button class="ai-test-btn" @click="testConnection" :disabled="testingConnection">
-                {{ testingConnection ? 'Testing…' : 'Test connection' }}
-              </button>
-              <p v-if="testResult" class="ai-test-result" :class="{ ok: testOk }">
-                {{ testResult }}
-              </p>
+          <!-- Manuscript index opt-in (Phase 4.3). When on, a background job
+               re-chunks and re-embeds the manuscript ~1.5s after each edit,
+               keeping Rust's in-memory vector store current. Phase 4.4 feeds
+               the assistant only the relevant passages instead of the whole
+               manuscript. Off by default: a writer without a local Ollama
+               isn't peppered with failing embedding calls. The status line
+               below makes the index observable before retrieval is wired
+               in. Toggling on triggers an immediate full build. -->
+          <div class="drawer-check">
+            <input
+              id="embeddings-enabled"
+              type="checkbox"
+              :checked="llmSettings.settings.embeddingsEnabled"
+              @change="e => llmSettings.setSettings({ embeddingsEnabled: e.target.checked })"
+            />
+            <label for="embeddings-enabled">Enable manuscript index for document-aware chat</label>
           </div>
-        </div>
+          <p class="ai-context-hint index-status" :class="indexStatusClass">
+            {{ indexStatusText }}
+          </p>
+
+          <!-- Manuscript summaries (Phase 4.8). Generates a 2–3 sentence neutral
+               recap per section and stores them in the durable sidecar, one
+               LLM call each, user-triggered. The Summaries Feedback Target
+               injects a compact semantic grasp of the book as context.
+               Reading is free, generating costs tokens. Mirrors the
+               embeddings index-status block above. Generate covers every
+               section. Refresh stale covers only sections whose text
+               changed since their recap. Buttons disable while a generation
+               loop is in flight. -->
+          <div class="drawer-check summaries-control">
+            <span class="summaries-label">Manuscript summaries</span>
+            <div class="summaries-buttons">
+              <button
+                class="ai-test-btn"
+                :disabled="!summaries || summaries.summariesBusy"
+                @click="summaries && summaries.generateSummaries()"
+              >
+                {{ summaries && summaries.summaryStatus === 'generating' ? 'Generating…' : 'Generate summaries' }}
+              </button>
+              <button
+                class="ai-test-btn"
+                :disabled="!summaries || summaries.summariesBusy"
+                @click="summaries && summaries.refreshStaleSummaries()"
+              >
+                Refresh stale
+              </button>
+            </div>
+            <p class="ai-context-hint index-status" :class="summaryStatusClass">
+              {{ summaryStatusText }}
+            </p>
+          </div>
+
+          <label class="drawer-label">API Key (optional — required for Ollama Cloud)</label>
+          <input
+            class="drawer-input"
+            type="password"
+            :value="llmSettings.settings.apiKey"
+            @input="e => llmSettings.setSettings({ apiKey: e.target.value })"
+            placeholder="Empty for local Ollama"
+          />
+
+          <label class="drawer-label">Temperature (0–1, blank = server default)</label>
+          <input
+            class="drawer-input"
+            type="number"
+            min="0"
+            max="1"
+            step="0.1"
+            :value="llmSettings.settings.temperature ?? ''"
+            @input="e => {
+              const v = e.target.value
+              llmSettings.setSettings({ temperature: v === '' ? null : Number(v) })
+            }"
+          />
+
+          <label class="drawer-label">Context length (tokens — used for the panel's usage readout)</label>
+          <input
+            class="drawer-input"
+            type="number"
+            min="512"
+            step="512"
+            :value="llmSettings.settings.contextLength"
+            @input="e => {
+              const v = Number(e.target.value)
+              // Empty/non-numeric input falls back to the default rather than
+              // persisting NaN or 0 (which would make the readout divide-by-zero
+              // or show a nonsensical window).
+              llmSettings.setSettings({ contextLength: v >= 512 ? v : 8192 })
+            }"
+          />
+          <p class="ai-context-hint">
+            The model's context window can't be auto-detected from the server, so
+            set it here. The Assistant panel shows how much of it your assembled
+            request consumes. 8192 fits common local models; raise it for a
+            larger-context model.
+          </p>
+
+          <button class="ai-test-btn" @click="testConnection" :disabled="testingConnection">
+            {{ testingConnection ? 'Testing…' : 'Test connection' }}
+          </button>
+          <p v-if="testResult" class="ai-test-result" :class="{ ok: testOk }">
+            {{ testResult }}
+          </p>
+        </AccordionSection>
 
         <!-- Roles accordion (Phase 4.5) — manage user-authored personas.
              Built-in roles (●) are read-only here; custom roles (◆) can be
@@ -291,62 +246,47 @@
              The Prompt body field edits only the persona — the shared
              analytical-only base rules are composed on top by Rust and are
              never shown or editable here. -->
-        <button
-          class="accordion-header"
-          :class="{ active: openSectionId === 'roles' }"
-          :aria-expanded="openSectionId === 'roles'"
-          aria-controls="general-options-roles"
-          @click="toggleSection('roles')"
-        >
-          <span>Roles</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'roles' }">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        <div
+        <AccordionSection
           id="general-options-roles"
-          class="accordion-body"
-          :class="{ collapsed: openSectionId !== 'roles' }"
-          style="display: grid !important"
-          :hidden="openSectionId !== 'roles'"
+          label="Roles"
+          :open="openSectionId === 'roles'"
+          @toggle="toggleSection('roles')"
         >
-          <div class="accordion-inner">
-              <ul class="role-list">
-                <li v-for="role in roles.roles" :key="role.name" class="role-row">
-                  <span class="role-name">
-                    <span class="role-badge" :class="{ builtin: role.isBuiltIn }" :title="role.isBuiltIn ? 'Built-in' : 'Custom'">{{ role.isBuiltIn ? '●' : '◆' }}</span>
-                    {{ role.name }}
-                  </span>
-                  <span class="role-actions">
-                    <button v-if="role.isBuiltIn" class="role-mini-btn" @click="roles.copyToCustom(role)" title="Copy to a custom role">copy</button>
-                    <template v-else>
-                      <button class="role-mini-btn" @click="roles.startEdit(role)" title="Edit">edit</button>
-                      <button class="role-mini-btn danger" @click="roles.remove(role)" title="Delete">delete</button>
-                    </template>
-                  </span>
-                </li>
-              </ul>
-              <button class="ai-test-btn" @click="roles.startNew" :disabled="roles.isCreating || roles.editing">+ New role</button>
+          <ul class="role-list">
+            <li v-for="role in roles.roles" :key="role.name" class="role-row">
+              <span class="role-name">
+                <span class="role-badge" :class="{ builtin: role.isBuiltIn }" :title="role.isBuiltIn ? 'Built-in' : 'Custom'">{{ role.isBuiltIn ? '●' : '◆' }}</span>
+                {{ role.name }}
+              </span>
+              <span class="role-actions">
+                <button v-if="role.isBuiltIn" class="role-mini-btn" @click="roles.copyToCustom(role)" title="Copy to a custom role">copy</button>
+                <template v-else>
+                  <button class="role-mini-btn" @click="roles.startEdit(role)" title="Edit">edit</button>
+                  <button class="role-mini-btn danger" @click="roles.remove(role)" title="Delete">delete</button>
+                </template>
+              </span>
+            </li>
+          </ul>
+          <button class="ai-test-btn" @click="roles.startNew" :disabled="roles.isCreating || roles.editing">+ New role</button>
 
-              <div v-if="roles.isCreating || roles.editing" class="role-editor">
-                <label class="drawer-label">
-                  {{ roles.isCreating ? 'New role' : 'Editing: ' + roles.editing.name }}
-                </label>
-                <input class="drawer-input" :value="roles.draftName" @input="e => roles.draftName = e.target.value" placeholder="Role name" />
-                <label class="drawer-label">Description</label>
-                <input class="drawer-input" :value="roles.draftDescription" @input="e => roles.draftDescription = e.target.value" placeholder="One-line description" />
-                <label class="drawer-label">Prompt body</label>
-                <textarea class="drawer-textarea" :value="roles.draftBody" @input="e => roles.draftBody = e.target.value" rows="8" placeholder="You are a…"></textarea>
-                <p class="ai-context-hint">The shared analytical-only rules (never write prose into the doc) are always applied on top — you only edit this role's persona.</p>
-                <p v-if="roles.roleError" class="ai-test-result">{{ roles.roleError }}</p>
-                <div class="role-editor-actions">
-                  <button class="ai-test-btn" @click="roles.save" :disabled="roles.roleSaving">{{ roles.roleSaving ? 'Saving…' : 'Save' }}</button>
-                  <button class="ai-test-btn ghost" @click="roles.cancelEdit">Cancel</button>
-                  <button v-if="!roles.isCreating && roles.editing" class="ai-test-btn danger" @click="roles.remove(roles.editing)">Delete</button>
-                </div>
-              </div>
+          <div v-if="roles.isCreating || roles.editing" class="role-editor">
+            <label class="drawer-label">
+              {{ roles.isCreating ? 'New role' : 'Editing: ' + roles.editing.name }}
+            </label>
+            <input class="drawer-input" :value="roles.draftName" @input="e => roles.draftName = e.target.value" placeholder="Role name" />
+            <label class="drawer-label">Description</label>
+            <input class="drawer-input" :value="roles.draftDescription" @input="e => roles.draftDescription = e.target.value" placeholder="One-line description" />
+            <label class="drawer-label">Prompt body</label>
+            <textarea class="drawer-textarea" :value="roles.draftBody" @input="e => roles.draftBody = e.target.value" rows="8" placeholder="You are a…"></textarea>
+            <p class="ai-context-hint">The shared analytical-only rules (never write prose into the doc) are always applied on top — you only edit this role's persona.</p>
+            <p v-if="roles.roleError" class="ai-test-result">{{ roles.roleError }}</p>
+            <div class="role-editor-actions">
+              <button class="ai-test-btn" @click="roles.save" :disabled="roles.roleSaving">{{ roles.roleSaving ? 'Saving…' : 'Save' }}</button>
+              <button class="ai-test-btn ghost" @click="roles.cancelEdit">Cancel</button>
+              <button v-if="!roles.isCreating && roles.editing" class="ai-test-btn danger" @click="roles.remove(roles.editing)">Delete</button>
+            </div>
           </div>
-        </div>
+        </AccordionSection>
       </div>
     </div>
   </div>
@@ -354,6 +294,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import AccordionSection from './AccordionSection.vue'
 import { invoke } from '@tauri-apps/api/core'
 import { fetchModels } from '../composables/useLlmModels.js'
 import { useRoles } from '../composables/useRoles.js'
@@ -675,62 +616,6 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.accordion-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--bg-glass-border);
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  user-select: none;
-}
-
-.accordion-header:hover {
-  background: var(--hover-bg);
-}
-
-.accordion-header svg {
-  transition: transform 0.2s ease;
-  color: var(--text-secondary);
-}
-
-.accordion-header svg.rotated {
-  transform: rotate(180deg);
-}
-
-/* Height animates through grid-template-rows. Including visibility in the same
-   0.25s transition holds the body on screen until the collapse finishes,
-   matching the drawer slide. */
-.accordion-body {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.25s ease, visibility 0.25s ease;
-}
-
-.accordion-body.collapsed {
-  grid-template-rows: 0fr;
-  visibility: hidden;
-}
-
-/* The single grid item clips its content, which is what lets the 0fr row
-   collapse instead of forcing its own height. */
-.accordion-inner {
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px 0 12px;
 }
 
 /* AI Assistant accordion bits */
