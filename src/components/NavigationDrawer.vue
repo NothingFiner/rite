@@ -42,7 +42,7 @@
             <!-- aria-current (S-002): only the active section is the current item — SPEC decision 7. -->
             <button
               v-else
-              class="nav-row-control"
+              class="nav-row-control control-row"
               type="button"
               :aria-label="item.displayTitle"
               :tabindex="rowTabindex(item)"
@@ -115,6 +115,7 @@
 <script setup>
 import { ref, computed, nextTick, watch, onBeforeUnmount } from 'vue'
 import { dropHalf, toAfterIdFor, reorderedIds } from '../composables/useOutlineDrag.js'
+import { rovingTabindex } from '../composables/useNavigableRows.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -132,6 +133,7 @@ const draftTitles = ref({})
 // The outline is already flat (one item per section) — pass it through as the
 // row list. No Part/Chapter grouping, no orphan synthesis, no levels.
 const sections = computed(() => (Array.isArray(props.tocItems) ? props.tocItems : []))
+const sectionIds = computed(() => sections.value.map((item) => item.id))
 
 function toggleAdd() {
   emit('update:expanded', !props.expanded)
@@ -151,15 +153,10 @@ function onDelete(id) {
   emit('deleteItem', id)
 }
 
-// Roving tabindex (SPEC decision 2): the section list is ONE tab stop — the
-// active row is in the tab order; with no active section the first row
-// carries it. The other rows stay reachable via focus movement inside the
-// list, not Tab.
+// One tab stop per row list (SPEC decision 2), anchored on the active
+// section. The shared rule lives in useNavigableRows.js.
 function rowTabindex(item) {
-  if (props.activeId === null) {
-    return item.id === sections.value[0]?.id ? 0 : -1
-  }
-  return item.id === props.activeId ? 0 : -1
+  return rovingTabindex(props.activeId, sectionIds.value, item.id)
 }
 
 // Row keyboard handling (S-004/S-005/S-006): one handler that reads e.key —

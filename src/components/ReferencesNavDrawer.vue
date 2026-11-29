@@ -28,8 +28,9 @@
         v-for="entry in referenceRows"
         :key="entry.id"
         type="button"
-        class="reference-entry"
+        class="reference-entry control-row"
         :class="{ selected: entry.id === selectedEntryId }"
+        :tabindex="referenceRowTabindex(entry)"
         :data-entry-id="entry.id"
         @click="emit('select-entry', entry.id)"
       >{{ entryDisplayName(entry) }}</button>
@@ -50,13 +51,14 @@
         v-for="item in drawerItems"
         :key="item.entry.id"
         type="button"
-        class="notes-entry"
+        class="notes-entry control-row"
         :class="{
           'is-chapter': item.entry.kind === 'chapter',
           'is-section': item.entry.kind === 'section',
           'notes-orphans': item.entry.kind === 'orphaned',
           selected: item.entry.id === selectedId,
         }"
+        :tabindex="notesRowTabindex(item)"
         :data-entry-id="item.entry.id"
         @click="selectEntry(item.entry.id)"
       >{{ item.label }}</button>
@@ -77,6 +79,7 @@
 import { computed } from 'vue'
 import { noteEntries } from '../composables/useNotes.js'
 import { entriesForSurface, entryDisplayName } from '../composables/useReferences.js'
+import { rovingTabindex } from '../composables/useNavigableRows.js'
 
 // The rows paint with the chrome palette, except the selected one: the theme
 // accent stays its colour (S-022's e2e pins it), and a saturated accent reads on
@@ -125,6 +128,7 @@ const drawerItems = computed(() => {
     label: entry.kind === 'overview' ? 'Story overview' : entry.title,
   }))
 })
+const drawerEntryIds = computed(() => drawerItems.value.map((item) => item.entry.id))
 
 // The three surfaces the head offers. Each label is the surface id spelled
 // out, matching the mock-up's tab names.
@@ -137,10 +141,22 @@ const surfaceTabs = [
 const isReferenceSurface = computed(() => props.surface === 'characters' || props.surface === 'glossary')
 
 const referenceRows = computed(() => entriesForSurface(props.references, props.surface))
+const referenceEntryIds = computed(() => referenceRows.value.map((entry) => entry.id))
 
 // The add kind follows the surface. The glossary lists places too, but a new
 // glossary entry starts as a term and the page owns switching the kind.
 const addKind = computed(() => (props.surface === 'characters' ? 'character' : 'term'))
+
+// Each row list stays a single tab stop. The notes list anchors the shared
+// rovingTabindex rule (useNavigableRows.js) on the selected note, the
+// reference panel on the selected entry.
+function notesRowTabindex(drawerItem) {
+  return rovingTabindex(props.selectedId, drawerEntryIds.value, drawerItem.entry.id)
+}
+
+function referenceRowTabindex(entry) {
+  return rovingTabindex(props.selectedEntryId, referenceEntryIds.value, entry.id)
+}
 
 function selectEntry(id) {
   emit('select', id)
