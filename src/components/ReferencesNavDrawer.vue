@@ -1,5 +1,5 @@
 <template>
-  <div class="references-drawer" :style="drawerStyles">
+  <div class="references-drawer" ref="drawerRef" :style="drawerStyles">
     <!-- The surface head renders on every surface, so an empty references
          record still reaches the Characters and Glossary tabs. No tab
          carries a disabled state. A click reports the surface id upward.
@@ -30,8 +30,10 @@
         type="button"
         class="reference-entry control-row"
         :class="{ selected: entry.id === selectedEntryId }"
+        :aria-current="entry.id === selectedEntryId ? 'true' : undefined"
         :data-entry-id="entry.id"
         :tabindex="rowTabindex(entry.id, referenceCurrentId, referenceRows[0]?.id)"
+        @keydown="onRowKeydown($event, 'select-entry', entry.id)"
         @click="emit('select-entry', entry.id)"
       >{{ entryDisplayName(entry) }}</button>
       <!-- One add control per surface, a plain button with no menu gate. A
@@ -58,8 +60,10 @@
           'notes-orphans': item.entry.kind === 'orphaned',
           selected: item.entry.id === selectedId,
         }"
+        :aria-current="item.entry.id === selectedId ? 'true' : undefined"
         :data-entry-id="item.entry.id"
         :tabindex="rowTabindex(item.entry.id, notesCurrentId, drawerItems[0]?.entry.id)"
+        @keydown="onRowKeydown($event, 'select', item.entry.id)"
         @click="selectEntry(item.entry.id)"
       >{{ item.label }}</button>
     </template>
@@ -76,7 +80,7 @@
 // 5.19a adds the Characters and Glossary surfaces. Their rows come from the
 // references record, and useReferences.js owns the row and naming rules.
 
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { noteEntries } from '../composables/useNotes.js'
 import { entriesForSurface, entryDisplayName } from '../composables/useReferences.js'
 
@@ -165,6 +169,46 @@ const addKind = computed(() => (props.surface === 'characters' ? 'character' : '
 
 function selectEntry(id) {
   emit('select', id)
+}
+
+// Row keyboard handling for the notes and reference rows (S-156, S-157). The
+// emit name rides in from the template branch, so notes rows select and
+// reference rows select-entry without reading row classes.
+// - Enter and Space: preventDefault blocks the browser's own activation
+//   click, then the row's event goes out exactly once.
+// - ArrowDown/ArrowUp: focus steps one .control-row up or down, clamped at
+//   the ends with no wrap, and no row is selected.
+// - Home/End: focus jumps to the first or last row and emits nothing.
+// Any other key reaches the browser untouched.
+const drawerRef = ref(null)
+
+// The open surface's rows, read by the shared .control-row class (S-153), the
+// one class every list's rows carry inside this drawer.
+function drawerRows() {
+  return drawerRef.value ? Array.from(drawerRef.value.querySelectorAll('.control-row')) : []
+}
+
+function onRowKeydown(e, emitName, rowId) {
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault()
+    emit(emitName, rowId)
+    return
+  }
+  if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault()
+    const rows = drawerRows()
+    const target = e.key === 'Home' ? rows[0] : rows[rows.length - 1]
+    target?.focus({ preventScroll: true })
+    return
+  }
+  const delta = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+  if (delta === 0) return
+  e.preventDefault()
+  const rows = drawerRows()
+  const index = rows.indexOf(e.currentTarget)
+  if (index === -1) return
+  const next = rows[Math.min(rows.length - 1, Math.max(0, index + delta))]
+  next?.focus({ preventScroll: true })
 }
 </script>
 
