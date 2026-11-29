@@ -208,13 +208,16 @@ body.pointer-last :is(a, button, input, select, textarea, [role="button"], [tabi
 }
 
 /* ---------- Controls ----------
-   Four kinds, one geometry each (SPEC.md revision 9):
+   Five kinds, one geometry each (SPEC.md revision 9):
 
    .control-borderless  an icon or text action on a surface; hover paints a
                         wash, the pressed state takes the accent.
    .control-bordered    a standing action: field chrome, no fill at rest.
    .control-chip        a label, not an action: pill, tinted, never bordered.
    .control-segmented   a set of mutually exclusive options sharing one track.
+   .control-row         one row box shared by the outline, notes and
+                        reference lists (S-153, S-159), so the three lists
+                        cannot drift apart.
 
    A bordered control is 32px tall with 10px side padding. A segment is 26px
    tall, because it only appears inside a 38px top bar or a drawer head. Both
@@ -383,4 +386,11 @@ body.pointer-last :is(a, button, input, select, textarea, [role="button"], [tabi
   color: var(--chip-text);
   font-size: 11px;
   line-height: 1.6;
+}
+
+.control-row {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  text-align: left;
 }

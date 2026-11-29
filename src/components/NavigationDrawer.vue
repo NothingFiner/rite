@@ -560,12 +560,16 @@ watch(sections, () => {
   margin: 0;
 }
 
+/* The row box sits on the .nav-row-control button (the shared .control-row
+   box, S-159). The li keeps only the right gutter so the badges and the page
+   count hold their 8px inset. The hover and active background paints across
+   the whole li, gutter included. */
 .nav-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
-  border-radius: 4px;
+  padding: 0 8px 0 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -605,15 +609,16 @@ watch(sections, () => {
   box-shadow: inset 0 -2px 0 0 var(--accent);
 }
 
-/* The row control (S-001): a native <button> is the keyboard contract, but the
-   row must look and behave exactly like the bare title span it replaces — so
-   the default button chrome is reset and the title span's flex slot moves up
-   onto the button. The .nav-title ellipsis still applies inside it, and the
-   row's user-select: none still holds (the button inherits from the row). */
+/* The row control (S-001): a native <button> is the keyboard contract. The
+   default button chrome is reset, and the title span's flex slot moves up
+   onto the button. The row box comes from the global .control-row rule in
+   src/style.css, which gives this row the notes and reference rows' geometry
+   (S-159). A padding declared here would override that shared box. The
+   .nav-title ellipsis applies inside it. The row's user-select: none holds
+   through the button, which inherits from the row. */
 .nav-row-control {
   background: none;
   border: none;
-  padding: 0;
   font: inherit;
   color: inherit;
   text-align: left;
@@ -708,11 +713,16 @@ watch(sections, () => {
   opacity: 1;
 }
 
+/* The li provides no top or left padding, because the row box sits on the
+   display button. The rename branch therefore carries its own inset. The
+   margins match the .control-row padding, so the edit row holds the display
+   row's offset and the li holds its height in rename mode. */
 .nav-edit-row {
   display: flex;
   align-items: center;
   flex: 1;
   gap: 4px;
+  margin: 6px 0 6px 8px;
 }
 
 .nav-input {
