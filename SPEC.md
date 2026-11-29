@@ -1215,11 +1215,12 @@ refactor forced by a caller.
 | S-162 | unit | it should point the trigger's `aria-controls` at one body id derived from its id prop, so two groups on one page cannot collide |
 | S-163 | unit | it should emit toggle when its trigger is clicked and never change its own open state |
 | S-164 | unit | it should keep its body's slot content in the document while closed, marking the body `.accordion-body`, collapsed and hidden |
+| S-165 | unit | it should draw the four General Options sections as instances of the accordion section, one `.accordion-section` per trigger and body |
 
-A fifth sentence in the draft asked that General Options draw its four sections
-as instances of the component. It could only assert what S-146 to S-152 already
-guard through the drawer, so it is dropped rather than left as a test that
-passes at baseline.
+S-165 is the anti-regression sentence. S-146 to S-152 pin the drawer's behaviour
+and keep passing through the extraction; S-165 pins that the extraction actually
+happened. Without it the component can exist unused, which is what a first run
+of this revision produced.
 
 ### Traps
 

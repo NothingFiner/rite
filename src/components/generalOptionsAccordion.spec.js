@@ -100,6 +100,18 @@ describe('General Options accordion', () => {
     ])
   })
 
+  it('S-165: draws the four sections as instances of the accordion section', () => {
+    const wrapper = mountDrawer()
+
+    const sections = wrapper.findAll('.accordion-section')
+    expect(sections, 'the drawer still holds four hand-written accordion copies').toHaveLength(4)
+
+    for (const [index, section] of sections.entries()) {
+      expect(section.findAll('.accordion-header'), `section ${index} has no trigger`).toHaveLength(1)
+      expect(section.findAll('.accordion-body'), `section ${index} has no body`).toHaveLength(1)
+    }
+  })
+
   it('S-149: reports the open state and the controlled body on every trigger', () => {
     const wrapper = mountDrawer()
 
