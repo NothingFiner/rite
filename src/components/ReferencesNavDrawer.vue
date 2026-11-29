@@ -28,9 +28,10 @@
         v-for="entry in referenceRows"
         :key="entry.id"
         type="button"
-        class="reference-entry"
+        class="reference-entry control-row"
         :class="{ selected: entry.id === selectedEntryId }"
         :data-entry-id="entry.id"
+        :tabindex="rowTabindex(entry.id, referenceCurrentId, referenceRows[0]?.id)"
         @click="emit('select-entry', entry.id)"
       >{{ entryDisplayName(entry) }}</button>
       <!-- One add control per surface, a plain button with no menu gate. A
@@ -50,7 +51,7 @@
         v-for="item in drawerItems"
         :key="item.entry.id"
         type="button"
-        class="notes-entry"
+        class="notes-entry control-row"
         :class="{
           'is-chapter': item.entry.kind === 'chapter',
           'is-section': item.entry.kind === 'section',
@@ -58,6 +59,7 @@
           selected: item.entry.id === selectedId,
         }"
         :data-entry-id="item.entry.id"
+        :tabindex="rowTabindex(item.entry.id, notesCurrentId, drawerItems[0]?.entry.id)"
         @click="selectEntry(item.entry.id)"
       >{{ item.label }}</button>
     </template>
@@ -137,6 +139,25 @@ const surfaceTabs = [
 const isReferenceSurface = computed(() => props.surface === 'characters' || props.surface === 'glossary')
 
 const referenceRows = computed(() => entriesForSurface(props.references, props.surface))
+
+// Roving tab stop: each list keeps one tab stop. The row whose id matches
+// selectedId or selectedEntryId carries tabindex 0, and every other row
+// carries -1. An empty or unmatched selected id gives a null current row.
+// The first rendered row then takes the stop, so the list stays reachable
+// by Tab.
+const notesCurrentId = computed(() =>
+  drawerItems.value.some((item) => item.entry.id === props.selectedId) ? props.selectedId : null
+)
+
+const referenceCurrentId = computed(() =>
+  referenceRows.value.some((entry) => entry.id === props.selectedEntryId)
+    ? props.selectedEntryId
+    : null
+)
+
+function rowTabindex(rowId, currentId, fallbackId) {
+  return rowId === (currentId ?? fallbackId) ? 0 : -1
+}
 
 // The add kind follows the surface. The glossary lists places too, but a new
 // glossary entry starts as a term and the page owns switching the kind.

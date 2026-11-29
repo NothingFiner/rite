@@ -42,7 +42,7 @@
             <!-- aria-current (S-002): only the active section is the current item — SPEC decision 7. -->
             <button
               v-else
-              class="nav-row-control"
+              class="nav-row-control control-row"
               type="button"
               :aria-label="item.displayTitle"
               :tabindex="rowTabindex(item)"
