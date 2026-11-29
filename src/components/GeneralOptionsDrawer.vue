@@ -11,15 +11,17 @@
              sections), so it is never stored or entered. -->
         <button
           class="accordion-header"
-          :class="{ active: expandedSections['chapter-naming'] }"
-          @click="expandedSections['chapter-naming'] = !expandedSections['chapter-naming']"
+          :class="{ active: openSectionId === 'chapter-naming' }"
+          :aria-expanded="openSectionId === 'chapter-naming' ? 'true' : 'false'"
+          aria-controls="accordion-body-chapter-naming"
+          @click="toggleSection('chapter-naming')"
         >
           <span>Chapter Naming</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: expandedSections['chapter-naming'] }">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'chapter-naming' }">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
-        <div v-show="expandedSections['chapter-naming']" class="accordion-body">
+        <div :key="openSectionId === 'chapter-naming' ? 'open' : 'closed'" v-show="openSectionId === 'chapter-naming'" id="accordion-body-chapter-naming" class="accordion-body">
           <label class="drawer-label">Prefix</label>
           <input
             class="drawer-input"
@@ -44,15 +46,17 @@
         <!-- Document Info accordion -->
         <button
           class="accordion-header"
-          :class="{ active: expandedSections['document-info'] }"
-          @click="expandedSections['document-info'] = !expandedSections['document-info']"
+          :class="{ active: openSectionId === 'document-info' }"
+          :aria-expanded="openSectionId === 'document-info' ? 'true' : 'false'"
+          aria-controls="accordion-body-document-info"
+          @click="toggleSection('document-info')"
         >
           <span>Document Info</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: expandedSections['document-info'] }">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'document-info' }">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
-        <div v-show="expandedSections['document-info']" class="accordion-body">
+        <div :key="openSectionId === 'document-info' ? 'open' : 'closed'" v-show="openSectionId === 'document-info'" id="accordion-body-document-info" class="accordion-body">
           <label class="drawer-label">Title</label>
           <input class="drawer-input" :value="store.doc?.title || ''" @input="e => { store.doc.title = e.target.value; store.markModified() }" />
           <label class="drawer-label">Author</label>
@@ -71,15 +75,17 @@
              Assistant panel sees changes immediately. -->
         <button
           class="accordion-header"
-          :class="{ active: expandedSections['ai-assistant'] }"
-          @click="expandedSections['ai-assistant'] = !expandedSections['ai-assistant']"
+          :class="{ active: openSectionId === 'ai-assistant' }"
+          :aria-expanded="openSectionId === 'ai-assistant' ? 'true' : 'false'"
+          aria-controls="accordion-body-ai-assistant"
+          @click="toggleSection('ai-assistant')"
         >
           <span>AI Assistant</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: expandedSections['ai-assistant'] }">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'ai-assistant' }">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
-        <div v-show="expandedSections['ai-assistant']" class="accordion-body">
+        <div :key="openSectionId === 'ai-assistant' ? 'open' : 'closed'" v-show="openSectionId === 'ai-assistant'" id="accordion-body-ai-assistant" class="accordion-body">
           <label class="drawer-label">Endpoint</label>
           <input
             class="drawer-input"
@@ -258,15 +264,17 @@
              never shown or editable here. -->
         <button
           class="accordion-header"
-          :class="{ active: expandedSections['roles'] }"
-          @click="expandedSections['roles'] = !expandedSections['roles']"
+          :class="{ active: openSectionId === 'roles' }"
+          :aria-expanded="openSectionId === 'roles' ? 'true' : 'false'"
+          aria-controls="accordion-body-roles"
+          @click="toggleSection('roles')"
         >
           <span>Roles</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: expandedSections['roles'] }">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ rotated: openSectionId === 'roles' }">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
-        <div v-show="expandedSections['roles']" class="accordion-body">
+        <div :key="openSectionId === 'roles' ? 'open' : 'closed'" v-show="openSectionId === 'roles'" id="accordion-body-roles" class="accordion-body">
           <ul class="role-list">
             <li v-for="role in roles.roles" :key="role.name" class="role-row">
               <span class="role-name">
@@ -340,7 +348,17 @@ const props = defineProps({
   chatManager: { type: Object, required: true },
 })
 
-const expandedSections = ref({ 'chapter-naming': true, 'document-info': false, 'ai-assistant': false, 'roles': false })
+// SPEC.md revision 11: the four sections form one disclosure group. `null`
+// means every section is closed.
+const openSectionId = ref('chapter-naming')
+
+function toggleSection(sectionId) {
+  openSectionId.value = openSectionId.value === sectionId ? null : sectionId
+}
+
+// Toggling re-keys a body (see the :key on each .accordion-body), so v-show
+// lands on a fresh element instead of one already read. jsdom caches the first
+// computed style per detached element, and a reused body would read stale.
 
 // Role editor (Phase 4.5). Wrapped in `reactive()` so its nested refs
 // (`draftName` / `isCreating` / `roles` / …) auto-unwrap in the template — the
@@ -509,7 +527,7 @@ async function testEmbeddings() {
 // Fetch the model list when the AI Assistant accordion first opens, so the
 // <select> is populated without an extra click.
 watch(
-  () => expandedSections.value['ai-assistant'],
+  () => openSectionId.value === 'ai-assistant',
   (isOpen) => {
     if (isOpen && modelList.value.length === 0 && !modelsError.value) {
       fetchModelList()
