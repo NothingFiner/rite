@@ -52,6 +52,8 @@ const references = {
   entries: [
     referenceEntry('r-character', 'character', 'Maren'),
     referenceEntry('r-term', 'term', 'Ashfall'),
+    referenceEntry('r-place', 'place', 'Qualen Square'),
+    referenceEntry('r-term-2', 'term', 'second bell'),
   ],
 }
 
