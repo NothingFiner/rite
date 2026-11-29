@@ -1009,7 +1009,7 @@ rule repaints its borders, so a border divider disappeared under the pointer.
    separation has to be the circle's own (`box-shadow` ring, S-140), not a panel
    drawn behind it and not a gap the layout opens.
 
-### Open item: the toolbar is glass over the app base
+### The toolbar was glass over the app base, fixed by S-138
 
 Fixing the ink exposed a surface problem underneath it. The top bar paints
 `--glass-bg`, which is the theme's paper at 78%. Behind it is the app base, not
@@ -1027,21 +1027,39 @@ editor view, so the glass is tinted by paper instead of greyed by the near-black
 base. Every glass surface in that view — rail, top bar, drawers — lightens with
 it, and every other view keeps the dark base.
 
-Two chosen-state pairs still sit under the floor, and both are design decisions
-rather than defects to sweep up here:
+### Decision: the chosen state keeps the accent ink
+
+The chosen segment and the chosen rail item paint the accent as text on a 25%
+wash of the same accent. Measured on the live app in the editor view, the
+chosen view tab reads 1.98:1: accent `#B5651D` on `rgb(194, 171, 155)`, which
+is seven composited layers. A flat two-layer model gives 2.29:1; the real
+stack is darker.
+
+This is deliberate, not an oversight. The chosen state is carried by the wash,
+the accent edge and the label together, and the owner reads it as legible on
+all ten themes. S-135 therefore guards the resting state, which is the state
+that regressed, and the chosen state stays as it is.
+
+The alternatives, so a future change starts from data:
 
 | Pair | Contrast |
 |---|---|
-| accent ink on its own 25% wash (the chosen segment) | 2.29:1 |
-| accent ink on the paper-light rail (the chosen rail item) | 2.93:1 |
-| primary ink on that same wash | 4.05:1 |
+| accent ink on the wash, as shipped | 1.98:1 measured, 2.29:1 flat |
+| primary ink on the same wash | 3.51:1 measured |
+| white on the accent's active step (solid chosen state) | 9.03:1 on Mist, worst 5.53 |
 
-The last row is the cheap way out: keep the accent wash and the accent edge,
-paint the chosen label in the primary ink. The alternative is a filled accent
-segment with an on-primary label, which needs a per-theme choice of that label
-(white on Mist's accent is 4.34:1, the paper on it only 2.93:1). S-135 therefore
-guards the resting state, which is the state that regressed, and leaves the
-chosen state to a decision.
+### If it ever needs to be accessible: a contrast mode
+
+The route is a mode, not a one-off ink change. Removing the glass alone does
+not raise the chosen pair above 2.29:1; it only makes every backdrop a token
+colour. The complete mode has two parts: surfaces paint opaque, so contrast is
+computable, and the chosen label takes a derived ink (the primary ink, or a
+solid fill), so it clears the bar.
+
+A colour-only edit to the default theme would fix one pair and leave two things
+unaddressed: the pressed badges inside the drawer sit on glass with the sheet
+behind them, so their backdrop is not derivable from the palette, and a
+user-chosen background and accent can produce any pair at all.
 
 S-137 is separate from this and already fixed: a chosen control used to repaint
 its ink as plain text as soon as the pointer crossed it.
