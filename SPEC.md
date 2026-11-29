@@ -1121,10 +1121,10 @@ roving tab stop, no arrow keys and no current marker.
 | S-158 | unit | it should mark only the selected row as current, never a focused but unselected row |
 | S-159 | e2e | it should give the three lists one row height, radius and padding, keeping the section indent under its chapter |
 
-S-147 and S-160 were in the approved draft and are not separate sentences here.
-S-147's on-mount state is the first assertion of S-146. S-160 asked for a focus
-ring on a row, which the global `:focus-visible` rule from 5.7b already gives
-every button, so it could not be a failing test. No other ID is reused.
+Two sentences in the approved draft are folded rather than kept. The on-mount
+state is the first assertion of S-146. The focus-ring sentence was dropped
+because the global `:focus-visible` rule from 5.7b already gives every button a
+ring, so no test could fail on it. No other ID is reused.
 
 ### Traps
 
