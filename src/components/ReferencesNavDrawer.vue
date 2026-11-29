@@ -1,5 +1,5 @@
 <template>
-  <div class="references-drawer" :style="drawerStyles">
+  <div class="references-drawer" :style="drawerStyles" ref="drawerRef">
     <!-- The surface head renders on every surface, so an empty references
          record still reaches the Characters and Glossary tabs. No tab
          carries a disabled state. A click reports the surface id upward.
@@ -31,7 +31,9 @@
         class="reference-entry control-row"
         :class="{ selected: entry.id === selectedEntryId }"
         :tabindex="referenceRowTabindex(entry)"
+        :aria-current="entry.id === selectedEntryId ? 'true' : undefined"
         :data-entry-id="entry.id"
+        @keydown="onReferenceRowKeydown($event, entry.id)"
         @click="emit('select-entry', entry.id)"
       >{{ entryDisplayName(entry) }}</button>
       <!-- One add control per surface, a plain button with no menu gate. A
@@ -59,7 +61,9 @@
           selected: item.entry.id === selectedId,
         }"
         :tabindex="notesRowTabindex(item)"
+        :aria-current="item.entry.id === selectedId ? 'true' : undefined"
         :data-entry-id="item.entry.id"
+        @keydown="onNotesRowKeydown($event, item.entry.id)"
         @click="selectEntry(item.entry.id)"
       >{{ item.label }}</button>
     </template>
@@ -76,10 +80,10 @@
 // 5.19a adds the Characters and Glossary surfaces. Their rows come from the
 // references record, and useReferences.js owns the row and naming rules.
 
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { noteEntries } from '../composables/useNotes.js'
 import { entriesForSurface, entryDisplayName } from '../composables/useReferences.js'
-import { rovingTabindex } from '../composables/useNavigableRows.js'
+import { rovingTabindex, isRowActivationKey, rowFocusIndex } from '../composables/useNavigableRows.js'
 
 // The rows paint with the chrome palette, except the selected one: the theme
 // accent stays its colour (S-022's e2e pins it), and a saturated accent reads on
@@ -160,6 +164,46 @@ function referenceRowTabindex(entry) {
 
 function selectEntry(id) {
   emit('select', id)
+}
+
+// DOM root behind surfaceRows() below.
+const drawerRef = ref(null)
+
+// Row keyboard handling (S-156/S-157): the shared rule in useNavigableRows.js
+// names the activation and movement keys. Rows sit directly under the drawer
+// root, so each surface queries exactly its own list. Selection is emitted
+// once per press, from the keydown, and movement stays focus-only.
+function surfaceRows() {
+  const root = drawerRef.value
+  if (!root) return []
+  const rowSelector = isReferenceSurface.value ? '.reference-entry' : '.notes-entry'
+  return Array.from(root.querySelectorAll(rowSelector))
+}
+
+function onNotesRowKeydown(e, id) {
+  if (isRowActivationKey(e.key)) {
+    e.preventDefault()
+    emit('select', id)
+    return
+  }
+  const rows = surfaceRows()
+  const targetIndex = rowFocusIndex(e.key, rows.indexOf(e.currentTarget), rows.length)
+  if (targetIndex === null) return
+  e.preventDefault()
+  rows[targetIndex]?.focus({ preventScroll: true })
+}
+
+function onReferenceRowKeydown(e, id) {
+  if (isRowActivationKey(e.key)) {
+    e.preventDefault()
+    emit('select-entry', id)
+    return
+  }
+  const rows = surfaceRows()
+  const targetIndex = rowFocusIndex(e.key, rows.indexOf(e.currentTarget), rows.length)
+  if (targetIndex === null) return
+  e.preventDefault()
+  rows[targetIndex]?.focus({ preventScroll: true })
 }
 </script>
 
