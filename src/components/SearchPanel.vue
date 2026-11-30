@@ -2,17 +2,20 @@
   <transition name="search-slide">
     <div v-if="visible" class="search-panel glass">
     <div class="search-row">
-      <input
-        ref="queryRef"
-        class="search-input"
-        v-model="localQuery"
-        placeholder="Find..."
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        @keydown.enter.prevent="findNext"
-        @keydown.shift.enter.prevent="findPrev"
-      />
+      <FormField id="search-find" label="Find" hide-label v-slot="{ id }">
+        <input
+          ref="queryRef"
+          class="search-input"
+          :id="id"
+          v-model="localQuery"
+          placeholder="Find..."
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          @keydown.enter.prevent="findNext"
+          @keydown.shift.enter.prevent="findPrev"
+        />
+      </FormField>
       <span class="match-count">{{ matchText }}</span>
       <button class="search-btn" @click="findPrev" title="Previous">&#8593;</button>
       <button class="search-btn" @click="findNext" title="Next">&#8595;</button>
@@ -27,15 +30,18 @@
       <button class="search-btn close" @click="close" title="Close">&times;</button>
     </div>
     <div v-if="showReplace" class="replace-row">
-      <input
-        class="search-input"
-        v-model="localReplace"
-        placeholder="Replace..."
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        @keydown.enter.prevent="replace"
-      />
+      <FormField id="search-replace" label="Replace" hide-label v-slot="{ id }">
+        <input
+          class="search-input"
+          :id="id"
+          v-model="localReplace"
+          placeholder="Replace..."
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          @keydown.enter.prevent="replace"
+        />
+      </FormField>
       <button class="search-btn primary" @click="replace">Replace</button>
       <button class="search-btn primary" @click="replaceAll">Replace All</button>
     </div>
@@ -45,6 +51,7 @@
 
 <script setup>
 import { ref, watch, nextTick, computed } from 'vue'
+import FormField from './FormField.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -151,6 +158,19 @@ function toggleReplace() { emit('update:showReplace', !props.showReplace) }
 
 .search-input:focus {
   border-color: var(--accent);
+}
+
+/* FormField puts each input in a wrapper div, so the wrapper carries the row's
+   flex slot and the input fills the wrapper. */
+.search-row :deep(.form-field),
+.replace-row :deep(.form-field) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-row :deep(.form-field .search-input),
+.replace-row :deep(.form-field .search-input) {
+  width: 100%;
 }
 
 .match-count {

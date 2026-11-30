@@ -32,27 +32,31 @@
             {{ z }}pt
           </button>
         </div>
-        <div class="drawer-label">Font</div>
-        <select
-          class="drawer-input font-select"
-          :value="format.editorFont"
-          @change="e => format.setFont(e.target.value)"
-        >
-          <option v-for="opt in format.fontOptions" :key="opt.label" :value="opt.family">{{ opt.label }}</option>
-        </select>
+        <FormField id="text-options-font" label="Font" label-class="drawer-label" v-slot="{ id }">
+          <select
+            :id="id"
+            class="drawer-input font-select"
+            :value="format.editorFont"
+            @change="e => format.setFont(e.target.value)"
+          >
+            <option v-for="opt in format.fontOptions" :key="opt.label" :value="opt.family">{{ opt.label }}</option>
+          </select>
+        </FormField>
         <!-- Manuscript page format (Standard / Shunn / A4). This drives BOTH the
              rendered manuscript pages and pagination's measure (usePagination),
              which share one useManuscriptFormat instance — so picking here
              re-flows every page live and re-measures page breaks. A full-width
              select rather than zoom-row buttons: the preset names are long. -->
-        <div class="drawer-label">Manuscript Format</div>
-        <select
-          class="drawer-input font-select"
-          :value="manuscriptFormat.formatId"
-          @change="e => manuscriptFormat.selectFormat(e.target.value)"
-        >
-          <option v-for="f in manuscriptFormat.formats" :key="f.id" :value="f.id">{{ f.name }}</option>
-        </select>
+        <FormField id="text-options-format" label="Manuscript Format" label-class="drawer-label" v-slot="{ id }">
+          <select
+            :id="id"
+            class="drawer-input font-select"
+            :value="manuscriptFormat.formatId"
+            @change="e => manuscriptFormat.selectFormat(e.target.value)"
+          >
+            <option v-for="f in manuscriptFormat.formats" :key="f.id" :value="f.id">{{ f.name }}</option>
+          </select>
+        </FormField>
         <!-- Color applies on the click itself, like the zoom and margin
              controls beside it, so no confirm step exists. Each row keeps
              out the colors the other two rows hold. :disabled marks them,
@@ -95,6 +99,7 @@
 </template>
 
 <script setup>
+import FormField from './FormField.vue'
 import { THEMES } from '../constants/themes.js'
 
 // Receives the theme, format, and manuscriptFormat composables as props and
@@ -218,7 +223,10 @@ const palette = []
   letter-spacing: 0.5px;
 }
 
-.drawer-label {
+/* The select labels render inside FormField, so this deep path paints them
+   with the same drawer-label rules. */
+.drawer-label,
+:deep(.form-field .drawer-label) {
   display: block;
   font-size: 11px;
   color: var(--text-secondary);

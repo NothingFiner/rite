@@ -1238,3 +1238,90 @@ of this revision produced.
 - The theme-tinted glass, Stats in History, the entry page padding and the
   contrast mode from revision 11.
 - A generic disclosure primitive for `LlmPanel`, which has different semantics.
+
+## Revision 13 — a field that names its control
+
+### Context
+
+The design pass reached the form controls last. Revision 9 gave buttons a class
+layer. Inputs never got one.
+
+Measured on the app: 24 `<input>`, 10 `<select>` and 5 `<textarea>` elements.
+Three of those 39 controls have an `id`, and three labels carry a `for`. The
+General Options drawer holds 20 controls behind visible `.drawer-label` text,
+and Text Options draws two `<div class="drawer-label">` captions. A screen
+reader therefore announces the control with no name, because the visible text is
+not associated with it.
+
+Four controls are deliberately placeholder-only: Find, Replace, the assistant's
+message box and the prompt modal's input. A placeholder is a hint, not a name. It
+disappears on the first keystroke and is not reliably announced as the field's
+name. Those fields keep their look and gain a visually hidden label.
+
+### Decisions
+
+- **The component is a wrapper, not a replacement control.** `FormField.vue`
+  renders the label, the hint and the error, and hands the control its `id`,
+  `aria-describedby` and `aria-invalid` through a scoped slot. The native
+  `<input>`, `<select>` and `<textarea>` stay in their components, with their
+  classes and their handlers.
+- **The caller supplies the id.** A generated id can duplicate across two
+  mounted drawers. The id also names the hint and error elements.
+- **The hint and error ids derive from the caller's id.** They are
+  `<id>-hint` and `<id>-error`.
+- **`aria-describedby` names only elements that exist.** A field with no hint
+  and no error has no `aria-describedby`.
+- **`hide-label` keeps the label in the accessibility tree.** It adds a
+  `.visually-hidden` class. The label element is still rendered and still points
+  at the control.
+- **No visible change.** The label text, the control classes, the placeholders
+  and the layout stay as they are.
+
+### DOM contract
+
+| Hook | Where | Meaning |
+|---|---|---|
+| `.form-field` | root | one labelled field |
+| `.form-field-label` | label | the caller's label text |
+| `label[for]` | label | the id of the control in the slot |
+| `.visually-hidden` | label | present when `hide-label` is set |
+| `.form-field-hint` | hint | rendered only when a hint is given |
+| `.form-field-error` | error | rendered only when an error is given |
+| `aria-describedby` | control | the hint and error ids that exist |
+| `aria-invalid` | control | `"true"` while an error is present |
+
+Slot props: `id`, `describedBy`, `invalid`.
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-166 | unit | it should render its label as a `<label>` bound to the control id it provides |
+| S-167 | unit | it should describe its control with the hint and error text it renders, and describe it with nothing when neither exists |
+| S-168 | unit | it should mark its control invalid while an error is present |
+| S-169 | unit | it should keep its label in the accessibility tree while hiding it visually when asked, leaving the placeholder as the only visible text |
+| S-170 | unit | it should draw every General Options field through the form field, so each visible label names its control |
+| S-171 | unit | it should draw both Text Options selects through the form field, so each label names its control |
+| S-172 | unit | it should draw the Find and Replace fields, the assistant message box, the prompt input and the rename field as hidden-label fields, leaving their placeholders in place |
+| S-173 | e2e | it should give every field in General Options, Text Options, search and the assistant an accessible name, whether its label is visible or hidden |
+
+### Traps
+
+1. **Do not render the control inside the wrapper.** Its class, its `v-model` and
+   its key handler belong to the component that owns the field.
+2. **Do not drop the placeholder when the label is hidden.** The placeholder is
+   the only visible text in those fields.
+3. **Do not point `aria-describedby` at an element that is not rendered.** An
+   empty string is not a description.
+4. **Do not derive the id from the label text.** Two fields can share a label
+   across drawers, and an id must be unique in the document.
+
+### Out of scope
+
+- Checkbox rows (Table of Contents, the embeddings toggle). They are wrapped in
+  a label and already associated.
+- Fields named by `aria-label` today: the reference entry editor, the note
+  draft. They have a name and no visible label to bind.
+- The Stats target, whose wrapping label already associates it.
+- The theme-tinted glass, Stats in History, the entry page padding and the
+  contrast mode.
