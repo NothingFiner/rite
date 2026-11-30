@@ -1325,3 +1325,86 @@ Slot props: `id`, `describedBy`, `invalid`.
 - The Stats target, whose wrapping label already associates it.
 - The theme-tinted glass, Stats in History, the entry page padding and the
   contrast mode.
+
+## Revision 14 — one action button, twenty-six copies
+
+### Context
+
+Revision 9 gave every control a kind, chosen by a class. It never gave the
+standing action a component, so the bordered kind is hand-written 26 times in
+six components: nine in the reference entry page, six in the assistant, four in
+the navigation drawer, three in the activity bar, three in the text options and
+one in the references drawer. Each copy spells out the same class and repeats
+whichever of `is-primary` and `control-sm` it needs.
+
+The copies have already drifted. Some omit `type`, which is harmless only
+because the app has no wrapping form. Some pair a primary and a plain button
+across a `v-if`/`v-else`. A change to the kind's shape has to be made 26 times
+or not at all.
+
+### Decisions
+
+- **The component renders the button.** Unlike the field wrapper in revision 13,
+  a button has no internal structure worth preserving: no `v-model`, no caret,
+  no native element a test addresses by tag and class. `ActionButton.vue` is the
+  `<button>`.
+- **The classes remain the contract.** The component emits `control-bordered`
+  and `.action-button`, plus `is-primary` and `control-sm` from its props. The
+  stylesheet in `src/style.css` and the assertions in
+  `src/components/controlKinds.spec.js` keep working unchanged.
+- **The caller's classes still merge.** Vue merges a passed `class` onto the
+  root, so `format-btn`, `zoom-btn`, `add-confirm`, `llm-send-btn` and
+  `activity-icon` stay where they are declared.
+- **`type` defaults to `button`.** Most sites omit it today. A bordered action
+  inside a form would otherwise submit it.
+- **Every attribute falls through.** `disabled`, `aria-pressed`, `title`,
+  `tabindex` and the click listener reach the native element because the
+  component sets `inheritAttrs` to false and binds `$attrs` once.
+- **Two props, not a variant string.** `primary` and `small` are booleans. There
+  is no third bordered variant to name.
+
+### DOM contract
+
+| Hook | Where | Meaning |
+|---|---|---|
+| `.action-button` | root button | every bordered action |
+| `.control-bordered` | root button | the kind from revision 9 |
+| `.is-primary` | root button | present only when `primary` is set |
+| `.control-sm` | root button | present only when `small` is set |
+| `type` | root button | `"button"` unless the caller names another |
+
+Props: `primary` (boolean, default false), `small` (boolean, default false),
+`type` (string, default `"button"`). Slot: the default slot is the label.
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-174 | unit | it should render one native button carrying the bordered control class together with the classes its caller passes |
+| S-175 | unit | it should default its type to button, and use the type its caller names |
+| S-176 | unit | it should mark the primary variant with the primary class and leave the plain variant without it |
+| S-177 | unit | it should mark the small size with the small control class |
+| S-178 | unit | it should hand its disabled state, its pressed state, its title, its tab index and its click handler to the native button unchanged |
+| S-179 | unit | it should draw every bordered button in the six components that hold one through the action button, so no component has a bordered control the component did not render |
+| S-180 | e2e | it should keep every bordered control in the running app inside an action button, and still paint its border |
+
+### Traps
+
+1. **Do not drop `is-primary` from the markup.** The class stays on the DOM, or
+   the primary ink from the stylesheet disappears.
+2. **Do not keep `is-primary` on a component that passes it in the class
+   attribute and nowhere else.** `controlKinds.spec.js` reads
+   `findAll('.is-primary')` and counts one per panel.
+3. **Do not swallow attributes.** A `disabled` that never reaches the element
+   leaves a dead-looking button that still fires.
+4. **Do not convert the borderless, chip, segmented or round buttons.** They are
+   different kinds with different markup, and the audit counts bordered only.
+
+### Out of scope
+
+- `.control-borderless` buttons: the activity icons, the nav delete button, the
+  reference definition editor, the toolbar ghosts.
+- Chip and segmented buttons.
+- The round `.add-btn` that the two add options grow out of.
+- The theme-tinted glass, Stats in History, the entry page padding and the
+  contrast mode.
