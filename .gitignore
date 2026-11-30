@@ -15,6 +15,11 @@ blob-report/
 src-tauri/target/
 # Cargo.lock is committed for app binaries — do NOT ignore it.
 
+# --- Python bytecode ---
+# The workflow's orchestrator imports the modules beside it.
+__pycache__/
+*.pyc
+
 # --- OS ---
 .DS_Store
 Thumbs.db
