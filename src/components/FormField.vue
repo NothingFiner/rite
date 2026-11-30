@@ -1,6 +1,6 @@
 <template>
   <div class="form-field">
-    <label :for="id" class="form-field-label" :class="{ 'visually-hidden': hideLabel }">
+    <label :for="id" class="form-field-label" :class="{ 'visually-hidden': hideLabel, [labelClass]: labelClass }">
       {{ label }}
     </label>
     <p v-if="hint" :id="`${id}-hint`" class="form-field-hint">{{ hint }}</p>
@@ -16,6 +16,9 @@ const props = defineProps({
   id: { type: String, required: true },
   label: { type: String, required: true },
   hideLabel: { type: Boolean, default: false },
+  // Extra classes for the visible label, for hosts with their own label
+  // styling (the drawers keep their drawer-label grammar through it).
+  labelClass: { type: String, default: '' },
   hint: { type: String, default: '' },
   error: { type: String, default: '' },
 })

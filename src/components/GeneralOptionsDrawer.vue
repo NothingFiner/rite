@@ -19,23 +19,25 @@
           :open="openSectionId === 'chapter-naming'"
           @toggle="toggleSection('chapter-naming')"
         >
-          <label class="drawer-label form-field-label" for="go-section-prefix">Prefix</label>
-          <input
-            id="go-section-prefix"
-            class="drawer-input"
-            :value="sectionFormat.sectionFormat.prefix"
-            @input="e => sectionFormat.setFormat({ prefix: e.target.value })"
-          />
-          <label class="drawer-label form-field-label" for="go-section-numbering">Numbering</label>
-          <select
-            id="go-section-numbering"
-            class="drawer-input"
-            :value="sectionFormat.sectionFormat.numbering"
-            @change="e => sectionFormat.setFormat({ numbering: e.target.value })"
-          >
-            <option value="arabic">Arabic (1, 2, 3)</option>
-            <option value="roman">Roman (I, II, III)</option>
-          </select>
+          <FormField id="go-section-prefix" label="Prefix" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              :value="sectionFormat.sectionFormat.prefix"
+              @input="e => sectionFormat.setFormat({ prefix: e.target.value })"
+            />
+          </FormField>
+          <FormField id="go-section-numbering" label="Numbering" label-class="drawer-label" v-slot="{ id }">
+            <select
+              :id="id"
+              class="drawer-input"
+              :value="sectionFormat.sectionFormat.numbering"
+              @change="e => sectionFormat.setFormat({ numbering: e.target.value })"
+            >
+              <option value="arabic">Arabic (1, 2, 3)</option>
+              <option value="roman">Roman (I, II, III)</option>
+            </select>
+          </FormField>
           <div class="drawer-preview">
             <span class="drawer-label">Preview</span>
             <div class="preview-text">{{ previewTitle }}</div>
@@ -49,12 +51,15 @@
           :open="openSectionId === 'document-info'"
           @toggle="toggleSection('document-info')"
         >
-          <label class="drawer-label form-field-label" for="go-doc-title">Title</label>
-          <input id="go-doc-title" class="drawer-input" :value="store.doc?.title || ''" @input="e => { store.doc.title = e.target.value; store.markModified() }" />
-          <label class="drawer-label form-field-label" for="go-doc-author">Author</label>
-          <input id="go-doc-author" class="drawer-input" :value="store.doc?.author || ''" @input="e => { store.doc.author = e.target.value; store.markModified() }" />
-          <label class="drawer-label form-field-label" for="go-doc-contact">Contact Info</label>
-          <textarea id="go-doc-contact" class="drawer-textarea" :value="store.doc?.authorContact || ''" @input="e => { store.doc.authorContact = e.target.value; store.markModified() }" rows="4" />
+          <FormField id="go-doc-title" label="Title" label-class="drawer-label" v-slot="{ id }">
+            <input :id="id" class="drawer-input" :value="store.doc?.title || ''" @input="e => { store.doc.title = e.target.value; store.markModified() }" />
+          </FormField>
+          <FormField id="go-doc-author" label="Author" label-class="drawer-label" v-slot="{ id }">
+            <input :id="id" class="drawer-input" :value="store.doc?.author || ''" @input="e => { store.doc.author = e.target.value; store.markModified() }" />
+          </FormField>
+          <FormField id="go-doc-contact" label="Contact Info" label-class="drawer-label" v-slot="{ id }">
+            <textarea :id="id" class="drawer-textarea" :value="store.doc?.authorContact || ''" @input="e => { store.doc.authorContact = e.target.value; store.markModified() }" rows="4" />
+          </FormField>
           <div class="drawer-check">
             <input id="toc" type="checkbox" :checked="store.doc?.hasTOC" @change="e => { store.doc.hasTOC = e.target.checked; store.markModified() }" />
             <label for="toc">Table of Contents</label>
@@ -71,61 +76,66 @@
           :open="openSectionId === 'ai-assistant'"
           @toggle="toggleSection('ai-assistant')"
         >
-          <label class="drawer-label form-field-label" for="go-llm-endpoint">Endpoint</label>
-          <input
-            id="go-llm-endpoint"
-            class="drawer-input"
-            :value="llmSettings.settings.endpoint"
-            @input="e => llmSettings.setSettings({ endpoint: e.target.value })"
-            placeholder="http://localhost:11434"
-          />
+          <FormField id="go-llm-endpoint" label="Endpoint" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              :value="llmSettings.settings.endpoint"
+              @input="e => llmSettings.setSettings({ endpoint: e.target.value })"
+              placeholder="http://localhost:11434"
+            />
+          </FormField>
 
-          <label class="drawer-label form-field-label" for="go-llm-model">
-            Model
+          <!-- The refresh button stays in the field wrapper after the select.
+               FormField's label is plain text, so it cannot hold the button. -->
+          <FormField id="go-llm-model" label="Model" label-class="drawer-label" v-slot="{ id }">
+            <select
+              :id="id"
+              class="drawer-input"
+              :value="llmSettings.settings.model"
+              @change="e => llmSettings.setModel(e.target.value)"
+            >
+              <option value="" disabled>Choose a model…</option>
+              <option v-for="name in modelList" :key="name" :value="name">{{ name }}</option>
+            </select>
             <button class="ai-refresh-btn" @click="fetchModelList" :disabled="modelsLoading" title="Refresh model list">
               {{ modelsLoading ? '…' : '↻' }}
             </button>
-          </label>
-          <select
-            id="go-llm-model"
-            class="drawer-input"
-            :value="llmSettings.settings.model"
-            @change="e => llmSettings.setModel(e.target.value)"
-          >
-            <option value="" disabled>Choose a model…</option>
-            <option v-for="name in modelList" :key="name" :value="name">{{ name }}</option>
-          </select>
+          </FormField>
           <p v-if="modelsError" class="ai-error">{{ modelsError }}</p>
 
           <!-- Embeddings (RAG retrieval, Phase 4) use their own endpoint and
                key, separate from chat. Ollama Cloud hosts only chat models,
                so a writer on Cloud for chat runs a local Ollama for
                embeddings models. Defaults: local Ollama, no key. -->
-          <label class="drawer-label form-field-label" for="go-llm-embed-endpoint">Embeddings endpoint</label>
-          <input
-            id="go-llm-embed-endpoint"
-            class="drawer-input"
-            :value="llmSettings.settings.embeddingsEndpoint"
-            @input="e => llmSettings.setSettings({ embeddingsEndpoint: e.target.value })"
-            placeholder="http://localhost:11434"
-          />
-          <label class="drawer-label form-field-label" for="go-llm-embed-key">Embeddings API key (optional — empty for local Ollama)</label>
-          <input
-            id="go-llm-embed-key"
-            class="drawer-input"
-            type="password"
-            :value="llmSettings.settings.embeddingsApiKey"
-            @input="e => llmSettings.setSettings({ embeddingsApiKey: e.target.value })"
-            placeholder="Empty for local Ollama"
-          />
-          <label class="drawer-label form-field-label" for="go-llm-embed-model">Embeddings model</label>
-          <input
-            id="go-llm-embed-model"
-            class="drawer-input"
-            :value="llmSettings.settings.embeddingsModel"
-            @input="e => llmSettings.setSettings({ embeddingsModel: e.target.value })"
-            placeholder="nomic-embed-text"
-          />
+          <FormField id="go-llm-embed-endpoint" label="Embeddings endpoint" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              :value="llmSettings.settings.embeddingsEndpoint"
+              @input="e => llmSettings.setSettings({ embeddingsEndpoint: e.target.value })"
+              placeholder="http://localhost:11434"
+            />
+          </FormField>
+          <FormField id="go-llm-embed-key" label="Embeddings API key (optional — empty for local Ollama)" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              type="password"
+              :value="llmSettings.settings.embeddingsApiKey"
+              @input="e => llmSettings.setSettings({ embeddingsApiKey: e.target.value })"
+              placeholder="Empty for local Ollama"
+            />
+          </FormField>
+          <FormField id="go-llm-embed-model" label="Embeddings model" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              :value="llmSettings.settings.embeddingsModel"
+              @input="e => llmSettings.setSettings({ embeddingsModel: e.target.value })"
+              placeholder="nomic-embed-text"
+            />
+          </FormField>
           <p class="ai-context-hint">
             Turns manuscript passages into vectors so the assistant can read only
             the parts relevant to a question (Phase 4). Ollama Cloud doesn't host
@@ -193,47 +203,50 @@
             </p>
           </div>
 
-          <label class="drawer-label form-field-label" for="go-llm-api-key">API Key (optional — required for Ollama Cloud)</label>
-          <input
-            id="go-llm-api-key"
-            class="drawer-input"
-            type="password"
-            :value="llmSettings.settings.apiKey"
-            @input="e => llmSettings.setSettings({ apiKey: e.target.value })"
-            placeholder="Empty for local Ollama"
-          />
+          <FormField id="go-llm-api-key" label="API Key (optional — required for Ollama Cloud)" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              type="password"
+              :value="llmSettings.settings.apiKey"
+              @input="e => llmSettings.setSettings({ apiKey: e.target.value })"
+              placeholder="Empty for local Ollama"
+            />
+          </FormField>
 
-          <label class="drawer-label form-field-label" for="go-llm-temperature">Temperature (0–1, blank = server default)</label>
-          <input
-            id="go-llm-temperature"
-            class="drawer-input"
-            type="number"
-            min="0"
-            max="1"
-            step="0.1"
-            :value="llmSettings.settings.temperature ?? ''"
-            @input="e => {
-              const v = e.target.value
-              llmSettings.setSettings({ temperature: v === '' ? null : Number(v) })
-            }"
-          />
+          <FormField id="go-llm-temperature" label="Temperature (0–1, blank = server default)" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              type="number"
+              min="0"
+              max="1"
+              step="0.1"
+              :value="llmSettings.settings.temperature ?? ''"
+              @input="e => {
+                const v = e.target.value
+                llmSettings.setSettings({ temperature: v === '' ? null : Number(v) })
+              }"
+            />
+          </FormField>
 
-          <label class="drawer-label form-field-label" for="go-llm-context">Context length (tokens — used for the panel's usage readout)</label>
-          <input
-            id="go-llm-context"
-            class="drawer-input"
-            type="number"
-            min="512"
-            step="512"
-            :value="llmSettings.settings.contextLength"
-            @input="e => {
-              const v = Number(e.target.value)
-              // Empty/non-numeric input falls back to the default rather than
-              // persisting NaN or 0 (which would make the readout divide-by-zero
-              // or show a nonsensical window).
-              llmSettings.setSettings({ contextLength: v >= 512 ? v : 8192 })
-            }"
-          />
+          <FormField id="go-llm-context" label="Context length (tokens — used for the panel's usage readout)" label-class="drawer-label" v-slot="{ id }">
+            <input
+              :id="id"
+              class="drawer-input"
+              type="number"
+              min="512"
+              step="512"
+              :value="llmSettings.settings.contextLength"
+              @input="e => {
+                const v = Number(e.target.value)
+                // Empty/non-numeric input falls back to the default rather than
+                // persisting NaN or 0 (which would make the readout divide-by-zero
+                // or show a nonsensical window).
+                llmSettings.setSettings({ contextLength: v >= 512 ? v : 8192 })
+              }"
+            />
+          </FormField>
           <p class="ai-context-hint">
             The model's context window can't be auto-detected from the server, so
             set it here. The Assistant panel shows how much of it your assembled
@@ -280,14 +293,20 @@
           <button class="ai-test-btn" @click="roles.startNew" :disabled="roles.isCreating || roles.editing">+ New role</button>
 
           <div v-if="roles.isCreating || roles.editing" class="role-editor">
-            <label class="drawer-label form-field-label" for="go-role-name">
-              {{ roles.isCreating ? 'New role' : 'Editing: ' + roles.editing.name }}
-            </label>
-            <input id="go-role-name" class="drawer-input" :value="roles.draftName" @input="e => roles.draftName = e.target.value" placeholder="Role name" />
-            <label class="drawer-label form-field-label" for="go-role-description">Description</label>
-            <input id="go-role-description" class="drawer-input" :value="roles.draftDescription" @input="e => roles.draftDescription = e.target.value" placeholder="One-line description" />
-            <label class="drawer-label form-field-label" for="go-role-body">Prompt body</label>
-            <textarea id="go-role-body" class="drawer-textarea" :value="roles.draftBody" @input="e => roles.draftBody = e.target.value" rows="8" placeholder="You are a…"></textarea>
+            <FormField
+              id="go-role-name"
+              :label="roles.isCreating ? 'New role' : 'Editing: ' + roles.editing.name"
+              label-class="drawer-label"
+              v-slot="{ id }"
+            >
+              <input :id="id" class="drawer-input" :value="roles.draftName" @input="e => roles.draftName = e.target.value" placeholder="Role name" />
+            </FormField>
+            <FormField id="go-role-description" label="Description" label-class="drawer-label" v-slot="{ id }">
+              <input :id="id" class="drawer-input" :value="roles.draftDescription" @input="e => roles.draftDescription = e.target.value" placeholder="One-line description" />
+            </FormField>
+            <FormField id="go-role-body" label="Prompt body" label-class="drawer-label" v-slot="{ id }">
+              <textarea :id="id" class="drawer-textarea" :value="roles.draftBody" @input="e => roles.draftBody = e.target.value" rows="8" placeholder="You are a…"></textarea>
+            </FormField>
             <p class="ai-context-hint">The shared analytical-only rules (never write prose into the doc) are always applied on top — you only edit this role's persona.</p>
             <p v-if="roles.roleError" class="ai-test-result">{{ roles.roleError }}</p>
             <div class="role-editor-actions">
@@ -305,6 +324,7 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import AccordionSection from './AccordionSection.vue'
+import FormField from './FormField.vue'
 import { invoke } from '@tauri-apps/api/core'
 import { fetchModels } from '../composables/useLlmModels.js'
 import { useRoles } from '../composables/useRoles.js'
@@ -568,7 +588,11 @@ watch(
   letter-spacing: 0.5px;
 }
 
-.drawer-label {
+/* FormField owns the adopted labels inside its own template, so a plain
+   scoped selector cannot reach them. The deep variant closes that gap while
+   the bare selector keeps painting the labels this file renders itself. */
+.drawer-label,
+:deep(.form-field .drawer-label) {
   display: block;
   font-size: 11px;
   color: var(--text-secondary);
@@ -814,8 +838,10 @@ watch(
 }
 
 /* A label inside the editor's tinted box needs a touch of top margin so the
-   first one isn't flush against the box's padding. */
-.role-editor .drawer-label {
+   first one isn't flush against the box's padding. These labels live inside
+   FormField, so the override repeats the deep selector to out-rank the
+   base rule. */
+.role-editor :deep(.form-field .drawer-label) {
   margin-top: 2px;
 }
 
