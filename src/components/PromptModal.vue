@@ -9,14 +9,17 @@
       >
         <h3 class="prompt-title">{{ title }}</h3>
         <p v-if="message" class="prompt-message">{{ message }}</p>
-        <input
-          ref="inputRef"
-          class="prompt-input"
-          v-model="value"
-          :placeholder="placeholder"
-          @keydown.enter="confirm"
-          @keydown.escape="$emit('cancel')"
-        />
+        <FormField id="prompt-input" :label="title" hide-label v-slot="{ id }">
+          <input
+            ref="inputRef"
+            class="prompt-input"
+            :id="id"
+            v-model="value"
+            :placeholder="placeholder"
+            @keydown.enter="confirm"
+            @keydown.escape="$emit('cancel')"
+          />
+        </FormField>
         <div class="prompt-actions">
           <button class="btn-ghost" @click="$emit('cancel')">Cancel</button>
           <button class="btn-primary" :disabled="!canConfirm" @click="confirm">
@@ -30,6 +33,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
+import FormField from './FormField.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },

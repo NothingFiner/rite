@@ -32,8 +32,9 @@
             {{ z }}pt
           </button>
         </div>
-        <div class="drawer-label">Font</div>
+        <label class="drawer-label form-field-label" for="text-options-font">Font</label>
         <select
+          id="text-options-font"
           class="drawer-input font-select"
           :value="format.editorFont"
           @change="e => format.setFont(e.target.value)"
@@ -45,8 +46,9 @@
              which share one useManuscriptFormat instance — so picking here
              re-flows every page live and re-measures page breaks. A full-width
              select rather than zoom-row buttons: the preset names are long. -->
-        <div class="drawer-label">Manuscript Format</div>
+        <label class="drawer-label form-field-label" for="text-options-format">Manuscript Format</label>
         <select
+          id="text-options-format"
           class="drawer-input font-select"
           :value="manuscriptFormat.formatId"
           @change="e => manuscriptFormat.selectFormat(e.target.value)"

@@ -20,14 +20,17 @@
             @pointerdown="onPointerDown($event, item)"
           >
             <span v-if="editingIds.has(item.id)" class="nav-edit-row">
-              <input
-                ref="sectionInput"
-                class="nav-input"
-                :value="draftTitles[item.id] ?? item.title"
-                @input="e => draftTitles[item.id] = e.target.value"
-                @keydown.enter="confirmRename(item)"
-                @click.stop
-              />
+              <FormField id="nav-rename-input" label="Section title" hide-label v-slot="{ id }">
+                <input
+                  ref="sectionInput"
+                  class="nav-input"
+                  :id="id"
+                  :value="draftTitles[item.id] ?? item.title"
+                  @input="e => draftTitles[item.id] = e.target.value"
+                  @keydown.enter="confirmRename(item)"
+                  @click.stop
+                />
+              </FormField>
               <button class="nav-confirm" @click.stop="confirmRename(item)">&#10003;</button>
             </span>
             <!-- The row control (S-001): a native <button> named by the display
@@ -114,6 +117,7 @@
 
 <script setup>
 import { ref, computed, nextTick, watch, onBeforeUnmount } from 'vue'
+import FormField from './FormField.vue'
 import { dropHalf, toAfterIdFor, reorderedIds } from '../composables/useOutlineDrag.js'
 
 const props = defineProps({
@@ -739,6 +743,17 @@ watch(sections, () => {
 
 .nav-input:focus {
   border-color: var(--accent);
+}
+
+/* The wrapper takes the rename row's flex slot, so the input fills the row
+   beside the confirm button. */
+.nav-edit-row :deep(.form-field) {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav-edit-row :deep(.form-field .nav-input) {
+  width: 100%;
 }
 
 .nav-confirm {

@@ -129,18 +129,21 @@
            would swallow that newline — the bug this replaces.) Enter and Return
            are the same key in the browser (`event.key` is 'Enter'), so this
            covers both. -->
-      <textarea
-        ref="inputEl"
-        class="drawer-textarea llm-input"
-        v-model="chat.input"
-        :placeholder="inputPlaceholder"
-        rows="2"
-        @focus="inputFocused = true"
-        @blur="inputFocused = false"
-        @keydown.capture="onInputKeydownCapture"
-        @keydown.enter.exact.prevent="onSend"
-        :disabled="busy"
-      ></textarea>
+      <FormField :id="messageInput" label="Assistant message" hide-label v-slot="{ id }">
+        <textarea
+          ref="inputEl"
+          class="drawer-textarea llm-input"
+          :id="id"
+          v-model="chat.input"
+          :placeholder="inputPlaceholder"
+          rows="2"
+          @focus="inputFocused = true"
+          @blur="inputFocused = false"
+          @keydown.capture="onInputKeydownCapture"
+          @keydown.enter.exact.prevent="onSend"
+          :disabled="busy"
+        ></textarea>
+      </FormField>
       <button v-if="!busy" class="llm-send-btn control-bordered is-primary" :disabled="!chat.input.trim()" @click="onSend">
         Send
       </button>
@@ -233,6 +236,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
+import FormField from './FormField.vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { matchSlashCommands, estimateContextTokens } from '../composables/useChat.js'
@@ -265,6 +269,9 @@ const clearOpen = ref(false)
 // Stable id pairing the Feedback Target <label> with its <select> (label[for]
 // ↔ select[id]) so clicking the label focuses the control.
 const scopeSelect = 'llm-scope-select'
+// A static id pairs the hidden FormField label with the textarea, named the
+// way scopeSelect names its select: drawer-qualified, never from label text.
+const messageInput = 'llm-message'
 
 // Send via the active session, but only when no other tab is streaming —
 // `busy` here is the manager's `anyBusy` (one generation at a time; see
@@ -796,6 +803,13 @@ watch(
   flex: 1 1 auto;
   min-height: 36px;
   max-height: 120px;
+}
+
+/* The wrapper sits in the input row, so the flex slot the .llm-input rule
+   still carries belongs to .form-field. */
+.llm-input-row :deep(.form-field) {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Slash-command autocomplete: floats above the textarea, reusing the panel's
