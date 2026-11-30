@@ -35,7 +35,8 @@ function auditFields(page, rootSelector) {
         const label = control.id
           ? document.querySelector(`label[for="${control.id}"]`)
           : null
-        return !label && !control.getAttribute('aria-label')
+        const named = label || control.getAttribute('aria-label')
+        return !named || !control.closest('.form-field')
       })
       .map((control) => control.className || control.tagName)
     return { found: true, controls: controls.length, unnamed }

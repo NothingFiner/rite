@@ -28,8 +28,11 @@ function expectNamed(wrapper, selector, { hidden = false } = {}) {
   for (const control of controls) {
     const id = control.attributes('id')
     expect(id, `${selector} has no id`).toBeTruthy()
+    const field = control.element.closest('.form-field')
+    expect(field, `${selector}#${id} is not drawn through the form field`).toBeTruthy()
     const label = wrapper.find(`label.form-field-label[for="${id}"]`)
     expect(label.exists(), `${selector}#${id} has no associated label`).toBe(true)
+    expect(field.contains(label.element), `${selector}#${id} label sits outside its field`).toBe(true)
     if (hidden) {
       expect(label.classes(), `${selector}#${id} shows a label that should be hidden`).toContain(
         'visually-hidden'
