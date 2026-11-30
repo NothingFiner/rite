@@ -51,16 +51,19 @@
     <!-- Role selector: the chosen persona's composed body becomes the system
          prompt. Presets layer on top; they don't replace the role. -->
     <div class="llm-role-row">
-      <select
-        class="drawer-input llm-role-select"
-        :value="chat.selectedRoleName"
-        @change="onRoleChange"
-      >
-        <option value="" disabled>Select a role…</option>
-        <option v-for="role in roles" :key="role.name" :value="role.name">
-          {{ role.name }}
-        </option>
-      </select>
+      <FormField :id="roleSelect" label="Assistant role" hide-label v-slot="{ id }">
+        <select
+          class="drawer-input llm-role-select"
+          :id="id"
+          :value="chat.selectedRoleName"
+          @change="onRoleChange"
+        >
+          <option value="" disabled>Select a role…</option>
+          <option v-for="role in roles" :key="role.name" :value="role.name">
+            {{ role.name }}
+          </option>
+        </select>
+      </FormField>
     </div>
     <p v-if="currentRoleDescription" class="llm-role-desc">{{ currentRoleDescription }}</p>
 
@@ -272,6 +275,9 @@ const scopeSelect = 'llm-scope-select'
 // A static id pairs the hidden FormField label with the textarea, named the
 // way scopeSelect names its select: drawer-qualified, never from label text.
 const messageInput = 'llm-message'
+// Pairs the role select with its hidden FormField label, named per the
+// messageInput rule.
+const roleSelect = 'llm-role-select'
 
 // Send via the active session, but only when no other tab is streaming —
 // `busy` here is the manager's `anyBusy` (one generation at a time; see
