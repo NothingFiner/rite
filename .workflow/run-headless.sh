@@ -63,6 +63,34 @@ REPO_URL="${REPO_URL:-$(git config --get remote.origin.url)}"
 CACHE="$HOME/.cache/goose-workflow"
 mkdir -p "$CACHE"/{cargo,npm,playwright,target,home}
 
+# The workflow's own code reads YAML, and a fresh Homebrew python3 does not ship
+# PyYAML (PEP 668 also blocks a global pip install). Resolve one interpreter
+# here and use it everywhere below, so a run does not depend on the operator
+# preparing PATH first. WORKFLOW_PYTHON overrides the choice.
+has_yaml() { [ -x "$1" ] && "$1" -c 'import yaml' >/dev/null 2>&1; }
+PYTHON="${WORKFLOW_PYTHON:-}"
+if ! has_yaml "$PYTHON"; then
+  if has_yaml "$CACHE/venv/bin/python3"; then
+    PYTHON="$CACHE/venv/bin/python3"
+  elif has_yaml python3; then
+    PYTHON=python3
+  else
+    echo "preparing a python with PyYAML in $CACHE/venv" >&2
+    python3 -m venv "$CACHE/venv" >/dev/null 2>&1 || {
+      echo "FATAL: could not create $CACHE/venv. Set WORKFLOW_PYTHON to a python that has PyYAML." >&2
+      exit 5
+    }
+    "$CACHE/venv/bin/python3" -m pip install -q --disable-pip-version-check pyyaml || {
+      echo "FATAL: could not install PyYAML into $CACHE/venv. Set WORKFLOW_PYTHON instead." >&2
+      exit 5
+    }
+    PYTHON="$CACHE/venv/bin/python3"
+  fi
+fi
+# The orchestrator imports the modules beside it, so a bytecode cache would land
+# inside the clone and make the working tree look dirty before the first commit.
+export PYTHONDONTWRITEBYTECODE=1
+
 # The work tree MUST live on a host path the Docker VM actually shares, or the
 # bind mount silently materialises as an empty directory (Docker creates the
 # missing path instead of erroring) and the container sees no repo at all.
@@ -136,7 +164,7 @@ fi
 # config), so default it from there. The API KEY is a secret and lives in the
 # macOS keychain, which the container cannot read — that one is still manual.
 if [ -z "${GOOSE_PROVIDER:-}" ] && [ -f "$HOME/.config/goose/config.yaml" ]; then
-  HOST_PROVIDER="$(python3 -c '
+  HOST_PROVIDER="$("$PYTHON" -c '
 import sys, yaml
 cfg = yaml.safe_load(open(sys.argv[1])) or {}
 print(cfg.get("active_provider") or "")
@@ -172,7 +200,7 @@ esac
 if [ "$RUNNER" = "docker" ] && [ -n "$KEY_VAR" ] && [ -z "${!KEY_VAR:-}" ]; then
   KEYCHAIN_BLOB="$(security find-generic-password -s goose -a secrets -w 2>/dev/null || true)"
   if [ -n "$KEYCHAIN_BLOB" ]; then
-    KEYCHAIN_VALUE="$(printf '%s' "$KEYCHAIN_BLOB" | python3 -c '
+    KEYCHAIN_VALUE="$(printf '%s' "$KEYCHAIN_BLOB" | "$PYTHON" -c '
 import json, sys
 try:
     secrets = json.load(sys.stdin)
@@ -255,7 +283,7 @@ git -C "$WORK/repo" fetch --quiet origin "+refs/heads/$BASE:refs/heads/$BASE" 2>
 # rather than vendored into this one, so the coder always reads the current
 # rules and there is nothing here to drift out of date. STANDARDS_DIR overrides
 # the path. A missing tree is not fatal — it is reported and the run continues.
-python3 - "$WORK/repo" <<'STANDARDS_COPY'
+"$PYTHON" - "$WORK/repo" <<'STANDARDS_COPY'
 import os, shutil, sys
 from pathlib import Path
 import yaml
@@ -310,7 +338,7 @@ if [ "$RUNNER" = "docker" ] && ! docker run --rm -v "$WORK/repo:/preflight:ro" -
   exit 3
 fi
 
-# Read-only mounts from config (needs python3 + pyyaml on the host).
+# Read-only mounts from config, read with the interpreter resolved above.
 # No `mapfile` here: macOS ships bash 3.2, which does not have it.
 #
 # Container-only defence in depth. Natively the coder could edit a test file, but
@@ -318,7 +346,7 @@ fi
 # enforcement, the read-only mount is belt and braces.
 RO_LIST=""
 if [ "$RUNNER" = "docker" ]; then
-RO_LIST="$(python3 -c '
+RO_LIST="$("$PYTHON" -c '
 import os, sys, yaml
 root = sys.argv[1]
 cfg = yaml.safe_load(open(os.path.join(root, ".workflow/config.yaml")))
@@ -360,7 +388,7 @@ if [ "$RUNNER" = "native" ]; then
     # private HOME, so this is the native runner's equivalent.
     export XDG_DATA_HOME="${WORKFLOW_GOOSE_DATA:-$CACHE/goose-data}"
     mkdir -p "$XDG_DATA_HOME/goose/sessions"
-    python3 .workflow/orchestrator.py --config .workflow/config.yaml "$@"
+    "$PYTHON" .workflow/orchestrator.py --config .workflow/config.yaml "$@"
   )
   RC=$?
 else
