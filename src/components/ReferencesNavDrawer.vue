@@ -19,18 +19,51 @@
         @click="emit('update:surface', tab.id)"
       >{{ tab.label }}</button>
     </div>
-    <!-- Reference surfaces list rows from the references record alone. The
-         row and naming rules live in useReferences.js. An empty manuscript
-         must not hide those rows, so the outline walk keeps its own branch. -->
-    <template v-if="isReferenceSurface">
+    <!-- The outline walk reads the document alone, so the references record
+         never decides which rows it lists. The surface switch hides this
+         list instead of destroying it. The notes rows stay in the DOM while
+         a reference surface is active, so the design pass can still read
+         their computed styles. -->
+    <div class="notes-list" v-show="!isReferenceSurface">
+      <div v-if="isEmptyDocument" class="notes-empty">Nothing to outline.</div>
+      <!-- The hidden list holds no tab stop. While a reference surface is
+           active every notes row carries -1. The roving rule in
+           rowTabindex runs only while this list is visible. -->
+      <button
+        v-for="item in drawerItems"
+        :key="item.entry.id"
+        type="button"
+        class="notes-entry control-row"
+        :class="{
+          'is-chapter': item.entry.kind === 'chapter',
+          'is-section': item.entry.kind === 'section',
+          'notes-orphans': item.entry.kind === 'orphaned',
+          selected: item.entry.id === selectedId,
+        }"
+        :aria-current="item.entry.id === selectedId ? 'true' : undefined"
+        :data-entry-id="item.entry.id"
+        :tabindex="isReferenceSurface ? -1 : rowTabindex(item.entry.id, notesCurrentId, drawerItems[0]?.entry.id)"
+        @keydown="onRowKeydown($event, 'select', item.entry.id)"
+        @click="selectEntry(item.entry.id)"
+      >{{ item.label }}</button>
+    </div>
+    <!-- Reference rows come from the references record alone, so an empty
+         manuscript does not hide them. The row and naming rules live in
+         useReferences.js. This branch mounts only on its own surfaces. The
+         add control belongs to the reference surfaces, and the outline
+         never carries it, not even hidden. -->
+    <div class="reference-list" v-if="isReferenceSurface">
       <div v-if="referenceRows.length === 0" class="reference-empty">No entries yet.</div>
       <button
         v-for="entry in referenceRows"
         :key="entry.id"
         type="button"
-        class="reference-entry"
+        class="reference-entry control-row"
         :class="{ selected: entry.id === selectedEntryId }"
+        :aria-current="entry.id === selectedEntryId ? 'true' : undefined"
         :data-entry-id="entry.id"
+        :tabindex="rowTabindex(entry.id, referenceCurrentId, referenceRows[0]?.id)"
+        @keydown="onRowKeydown($event, 'select-entry', entry.id)"
         @click="emit('select-entry', entry.id)"
       >{{ entryDisplayName(entry) }}</button>
       <!-- One add control per surface, a plain button with no menu gate. A
@@ -43,24 +76,7 @@
           @click="emit('add-entry', addKind)"
         >New {{ addKind }}</button>
       </div>
-    </template>
-    <template v-else>
-      <div v-if="isEmptyDocument" class="notes-empty">Nothing to outline.</div>
-      <button
-        v-for="item in drawerItems"
-        :key="item.entry.id"
-        type="button"
-        class="notes-entry"
-        :class="{
-          'is-chapter': item.entry.kind === 'chapter',
-          'is-section': item.entry.kind === 'section',
-          'notes-orphans': item.entry.kind === 'orphaned',
-          selected: item.entry.id === selectedId,
-        }"
-        :data-entry-id="item.entry.id"
-        @click="selectEntry(item.entry.id)"
-      >{{ item.label }}</button>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -138,12 +154,75 @@ const isReferenceSurface = computed(() => props.surface === 'characters' || prop
 
 const referenceRows = computed(() => entriesForSurface(props.references, props.surface))
 
+// Roving tab stop: each list keeps one tab stop. The row whose id matches
+// selectedId or selectedEntryId carries tabindex 0, and every other row
+// carries -1. An empty or unmatched selected id gives a null current row.
+// The first rendered row then takes the stop, so the list stays reachable
+// by Tab.
+const notesCurrentId = computed(() =>
+  drawerItems.value.some((item) => item.entry.id === props.selectedId) ? props.selectedId : null
+)
+
+const referenceCurrentId = computed(() =>
+  referenceRows.value.some((entry) => entry.id === props.selectedEntryId)
+    ? props.selectedEntryId
+    : null
+)
+
+function rowTabindex(rowId, currentId, fallbackId) {
+  return rowId === (currentId ?? fallbackId) ? 0 : -1
+}
+
 // The add kind follows the surface. The glossary lists places too, but a new
 // glossary entry starts as a term and the page owns switching the kind.
 const addKind = computed(() => (props.surface === 'characters' ? 'character' : 'term'))
 
 function selectEntry(id) {
   emit('select', id)
+}
+
+// The rows of the list the pressed row lives in. The hidden notes list
+// stays in the drawer while a reference surface is active, so a
+// drawer-wide query would match its rows too. Reading the row's own
+// wrapper keeps the walk inside the visible list. The shared
+// .control-row class (S-153) selects the rows, the one class every
+// list's rows carry inside this drawer.
+function drawerRows(row) {
+  const list = row?.closest('.notes-list, .reference-list')
+  return list ? Array.from(list.querySelectorAll('.control-row')) : []
+}
+
+// Row keyboard handling for the notes and reference rows (S-156, S-157). The
+// emit name rides in from the template branch, so notes rows select and
+// reference rows select-entry without reading row classes.
+// - Enter and Space: preventDefault blocks the browser's own activation
+//   click, then the row's event goes out exactly once.
+// - ArrowDown/ArrowUp: focus steps one .control-row up or down in the
+//   row's list, clamped at the ends with no wrap, and no row is selected.
+// - Home/End: focus jumps to the first or last row of that list and emits
+//   nothing.
+// Any other key reaches the browser untouched.
+function onRowKeydown(e, emitName, rowId) {
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault()
+    emit(emitName, rowId)
+    return
+  }
+  if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault()
+    const rows = drawerRows(e.currentTarget)
+    const target = e.key === 'Home' ? rows[0] : rows[rows.length - 1]
+    target?.focus({ preventScroll: true })
+    return
+  }
+  const delta = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+  if (delta === 0) return
+  e.preventDefault()
+  const rows = drawerRows(e.currentTarget)
+  const index = rows.indexOf(e.currentTarget)
+  if (index === -1) return
+  const next = rows[Math.min(rows.length - 1, Math.max(0, index + delta))]
+  next?.focus({ preventScroll: true })
 }
 </script>
 

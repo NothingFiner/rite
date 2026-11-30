@@ -1063,3 +1063,105 @@ user-chosen background and accent can produce any pair at all.
 
 S-137 is separate from this and already fixed: a chosen control used to repaint
 its ink as plain text as soon as the pointer crossed it.
+
+## Revision 11 — the accordion obeys one rule, and the three lists share one row
+
+### Context
+
+Revision 9 gave the controls one owner and revision 10 resolved their ink where
+the theme is published. Two surfaces were left out of that pass because each
+needs a behaviour change rather than a class change: the General Options
+accordion, and the row lists.
+
+The accordion is four copies of the same markup in `GeneralOptionsDrawer.vue`.
+Any number of sections can be open at once. The first section opens on mount,
+the others start closed, and the body is shown or hidden with `v-show`. There is
+no hover state on a trigger, and the chapter preview paints `--input-bg` with a
+1px field border, so sample prose reads as an editable input.
+
+The three row lists are the editor outline (`NavigationDrawer.vue`), the notes
+list and the reference panel (both in `ReferencesNavDrawer.vue`). Only the
+editor outline has a roving tab stop and arrow-key movement, added by the
+accessibility pass. The other two are plain buttons styled twice, with no
+roving tab stop, no arrow keys and no current marker.
+
+### Decisions
+
+- **At most one section is open.** Opening a section closes the open one.
+  Clicking the open trigger closes it, so every section can be closed.
+- **The first section opens on mount.** The other three start closed.
+- **The body stays in the document.** It is collapsed by CSS, never removed, so
+  its height can transition. A removed element cannot animate.
+- **A trigger is a disclosure button.** It carries `aria-expanded` and
+  `aria-controls` pointing at its body's id.
+- **A row is one control with one shared class.** The class is `.control-row`,
+  added beside the existing hooks rather than replacing them.
+- **Each list is one tab stop.** The current row is `tabindex="0"`, every other
+  row is `-1`. With no current row, the first row takes the tab stop.
+- **Arrow keys move focus only.** `ArrowDown` and `ArrowUp` move one row,
+  clamped at the ends without wrapping. `Home` and `End` move to the first and
+  last row. None of them changes the selection.
+- **Enter and Space select.** Both are handled by the row itself, once, and both
+  prevent their default action so a real browser cannot fire a second click.
+- **Only the selected row is current.** A focused but unselected row is not.
+
+### DOM contract
+
+| Hook | Where | Meaning |
+|---|---|---|
+| `.accordion-header` | General Options | the disclosure trigger, a `button` |
+| `.accordion-body` | General Options | the disclosed body, present even when closed |
+| `aria-expanded` | trigger | `"true"` or `"false"` |
+| `aria-controls` | trigger | the id of its `.accordion-body` |
+| `.control-row` | every row in the three lists | the shared row kind |
+| `.nav-row-control` | editor outline | kept beside `.control-row` |
+| `.notes-entry` | notes list | kept beside `.control-row` |
+| `.reference-entry` | reference panel | kept beside `.control-row` |
+| `data-nav-id` / `data-entry-id` | the rows | kept unchanged |
+| `aria-current="true"` | selected row only | the current item |
+| `tabindex` | every row | `0` for the current row, `-1` otherwise |
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-146 | unit | it should keep at most one General Options section open, and open the first section on mount |
+| S-148 | unit | it should close the open section when its trigger is clicked, leaving every section closed |
+| S-149 | unit | it should report each trigger's open state as `aria-expanded` and connect it to its body with `aria-controls` |
+| S-150 | e2e | it should keep every section body in the document and give it a non-zero transition on its height, so opening and closing animate |
+| S-151 | e2e | it should paint a hover state on a closed trigger while the pointer is over it |
+| S-152 | e2e | it should render the chapter preview as sample prose, with no input background and no field border |
+| S-153 | unit | it should draw the editor outline, the notes list and the reference panel rows with one shared row class, keeping each list's existing hooks, indents and weights |
+| S-154 | unit | it should make each list one tab stop, with the current row at 0 and every other row at -1 |
+| S-155 | unit | it should fall back to the first row as the tab stop when no row in the list is current |
+| S-156 | unit | it should move focus to the next or previous row on Arrow Down or Arrow Up, and to the first or last row on Home or End, without changing the selection or scrolling the page |
+| S-157 | unit | it should select the focused row on Enter and on Space, exactly once, and stop Space from scrolling |
+| S-158 | unit | it should mark only the selected row as current, never a focused but unselected row |
+| S-159 | e2e | it should give the three lists one row height, radius and padding, keeping the section indent under its chapter |
+
+Two sentences in the approved draft are folded rather than kept. The on-mount
+state is the first assertion of S-146. The focus-ring sentence was dropped
+because the global `:focus-visible` rule from 5.7b already gives every button a
+ring, so no test could fail on it. No other ID is reused.
+
+### Traps
+
+1. **Do not replace a row's existing hook.** `.nav-row-control`, `.notes-entry`
+   and `.reference-entry` are selected by eighteen older specs. Add
+   `.control-row` beside them.
+2. **Do not make the arrow keys select.** They move focus. Selection stays on
+   Enter, Space and the pointer.
+3. **Do not handle Enter without preventing its default.** The native button
+   activation would then select a second time.
+4. **Do not collapse the body with `v-if`.** A removed element has no height to
+   transition.
+5. **Do not wrap at the ends.** `ArrowDown` on the last row stays on the last
+   row.
+
+### Out of scope
+
+- Theme-tinted glass on the non-manuscript menus, and which surfaces stay dark.
+- Stats staying visible in History, which needs a definition of the document
+  text a history session shows.
+- The entry page's padding rhythm.
+- The recorded contrast mode for the chosen state.

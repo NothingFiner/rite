@@ -35,14 +35,14 @@
                  single roving tab stop (SPEC decision 2) and the row id, so the
                  control itself answers [data-nav-id][aria-current="true"] for
                  focus/current lookups (the li keeps its own data-nav-id for
-                 drag targeting). Enter activates the button and the click
-                 bubbles to the row, selecting exactly once as a pointer click
-                 does; Space is intercepted in onRowKeydown so it selects
-                 without the row-click scroll. -->
+                 drag targeting). Enter and Space are both intercepted in
+                 onRowKeydown. Enter matches the pointer-click path, emitting
+                 select and scrollTo. Space selects without the row-click
+                 scroll. -->
             <!-- aria-current (S-002): only the active section is the current item — SPEC decision 7. -->
             <button
               v-else
-              class="nav-row-control"
+              class="nav-row-control control-row"
               type="button"
               :aria-label="item.displayTitle"
               :tabindex="rowTabindex(item)"
@@ -162,32 +162,49 @@ function rowTabindex(item) {
   return item.id === props.activeId ? 0 : -1
 }
 
-// Row keyboard handling (S-004/S-005/S-006): one handler that reads e.key —
-// no template .prevent modifiers, no Vue key-alias trust.
+// Row keyboard handling (S-004/S-005/S-006, S-156/S-157): one handler that
+// reads e.key. No template .prevent modifiers, no Vue key-alias trust.
 // - Space (S-005): keydown preventDefault cancels the native button
 //   activation, so no bubbled click reaches the row and onRowClick's scrollTo
 //   (scrollIntoView on the editor) never runs — page and .scroll-layer stay
 //   put. The select is emitted from here instead.
-// - Enter (S-004): deliberately NOT handled — the native activation bubbles a
-//   click to the row, so Enter selects and scrolls exactly as a pointer click
-//   does.
+// - Enter (S-004, S-157): preventDefault stops the browser firing a second
+//   activation click on top of these emits. The select and scrollTo pair
+//   below matches onRowClick, the pointer-click path.
+// - Home/End (S-156): preventDefault, then focus the first or last
+//   .nav-row-control. The handler emits nothing, and rowTabindex keeps its
+//   active-row anchor.
 // - ArrowDown/ArrowUp (S-006): focus moves one .nav-row-control forward or
 //   back in DOM order, CLAMPED at the first/last row (no wrap), with
 //   preventDefault so the arrow does not also scroll the drawer content
 //   mid-gesture. Arrows never select (SPEC decision 3) and never touch the
 //   roving tabindex — it stays anchored on the active row (rowTabindex).
+// The row controls in DOM order, read from the list element. Focus movement
+// and the Home/End endpoints share this geometry.
+function navControls() {
+  return navTreeRef.value
+    ? Array.from(navTreeRef.value.querySelectorAll('.nav-row-control'))
+    : []
+}
+
 function onRowKeydown(e, item) {
-  if (e.key === ' ') {
+  if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault()
     emit('select', item.id)
+    if (e.key === 'Enter') emit('scrollTo', item.id)
+    return
+  }
+  if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault()
+    const controls = navControls()
+    const target = e.key === 'Home' ? controls[0] : controls[controls.length - 1]
+    target?.focus({ preventScroll: true })
     return
   }
   const delta = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
   if (delta === 0) return
   e.preventDefault()
-  const controls = navTreeRef.value
-    ? Array.from(navTreeRef.value.querySelectorAll('.nav-row-control'))
-    : []
+  const controls = navControls()
   const index = controls.indexOf(e.currentTarget)
   if (index === -1) return
   const next = controls[Math.min(controls.length - 1, Math.max(0, index + delta))]
@@ -543,12 +560,16 @@ watch(sections, () => {
   margin: 0;
 }
 
+/* The row box sits on the .nav-row-control button (the shared .control-row
+   box, S-159). The li keeps only the right gutter so the badges and the page
+   count hold their 8px inset. The hover and active background paints across
+   the whole li, gutter included. */
 .nav-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
-  border-radius: 4px;
+  padding: 0 8px 0 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -588,15 +609,16 @@ watch(sections, () => {
   box-shadow: inset 0 -2px 0 0 var(--accent);
 }
 
-/* The row control (S-001): a native <button> is the keyboard contract, but the
-   row must look and behave exactly like the bare title span it replaces — so
-   the default button chrome is reset and the title span's flex slot moves up
-   onto the button. The .nav-title ellipsis still applies inside it, and the
-   row's user-select: none still holds (the button inherits from the row). */
+/* The row control (S-001): a native <button> is the keyboard contract. The
+   default button chrome is reset, and the title span's flex slot moves up
+   onto the button. The row box comes from the global .control-row rule in
+   src/style.css, which gives this row the notes and reference rows' geometry
+   (S-159). A padding declared here would override that shared box. The
+   .nav-title ellipsis applies inside it. The row's user-select: none holds
+   through the button, which inherits from the row. */
 .nav-row-control {
   background: none;
   border: none;
-  padding: 0;
   font: inherit;
   color: inherit;
   text-align: left;
@@ -691,11 +713,16 @@ watch(sections, () => {
   opacity: 1;
 }
 
+/* The li provides no top or left padding, because the row box sits on the
+   display button. The rename branch therefore carries its own inset. The
+   margins match the .control-row padding, so the edit row holds the display
+   row's offset and the li holds its height in rename mode. */
 .nav-edit-row {
   display: flex;
   align-items: center;
   flex: 1;
   gap: 4px;
+  margin: 6px 0 6px 8px;
 }
 
 .nav-input {
