@@ -155,8 +155,8 @@
       </button>
     </div>
     <div class="llm-scope-row">
-      <label :for="scopeSelect" class="llm-scope-label">Feedback Target: </label>
-      <select :id="scopeSelect" class="drawer-input llm-scope-select" v-model="chat.scope">
+      <FormField :id="scopeSelect" label="Feedback Target: " label-class="llm-scope-label" v-slot="{ id }">
+        <select :id="id" class="drawer-input llm-scope-select" v-model="chat.scope">
         <option value="section">Current section</option>
         <option value="selection">Selection</option>
         <option value="document">Whole document</option>
@@ -185,6 +185,7 @@
              consistency, motif tracking). Needs manuscript indexing ON. -->
         <option value="passages">Relevant passages</option>
       </select>
+      </FormField>
       <!-- Shows only when a live editor selection overrides the chosen scope
            ("selection wins, except Whole document"). `scope` is the writer's
            explicit dropdown choice (kept as-is); `effectiveScope` is what the
@@ -269,11 +270,11 @@ const canRegenerateAll = computed(() => llmConfigured(props.settings?.settings))
 const messagesContainer = ref(null)
 const clearOpen = ref(false)
 
-// Stable id pairing the Feedback Target <label> with its <select> (label[for]
-// ↔ select[id]) so clicking the label focuses the control.
+// A static id pairs this select with its visible FormField label, named
+// drawer-qualified, never from label text.
 const scopeSelect = 'llm-scope-select'
 // A static id pairs the hidden FormField label with the textarea, named the
-// way scopeSelect names its select: drawer-qualified, never from label text.
+// way scopeSelect names its select.
 const messageInput = 'llm-message'
 // Pairs the role select with its hidden FormField label, named per the
 // messageInput rule.
@@ -587,14 +588,30 @@ watch(
   align-items: center;
 }
 
-.llm-scope-label {
+/* FormField puts the select in a wrapper div, so the wrapper carries the
+   scope row's grow slot and lays the label beside the select. */
+.llm-scope-row :deep(.form-field) {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The scoping attribute stops at FormField's wrapper, so this deep path
+   reaches the label, the way the drawer-label pairing does in
+   TextOptionsDrawer. Nowrap keeps the label beside the select on one line
+   while the select shrinks. */
+.llm-scope-row :deep(.form-field .llm-scope-label) {
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--text-secondary);
 }
 
 .llm-scope-select {
   flex: 1 1 auto;
-  flex-basis: 50%;
+  min-width: 0; /* let the row shrink it below the option text */
 }
 
 /* "Using your selection" — appears when a live editor selection overrides the
@@ -609,7 +626,7 @@ watch(
 /* Token-usage readout, right-aligned in the scope row. Muted by default; turns
    accent when the assembled request passes 80% of the configured window, as a
    soft "you're filling up the context" nudge. `flex: 0 0 auto` keeps it from
-   stretching; the scope select's `flex: 1 1 auto` already pushes it to the
+   stretching; the scope wrapper's `flex: 1 1 auto` already pushes it to the
    right edge, so `margin-left: auto` is a no-op there but keeps it right-aligned
    on a wrapped second line (when the hint is also present). */
 .llm-context-readout {
