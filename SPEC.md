@@ -1165,3 +1165,76 @@ ring, so no test could fail on it. No other ID is reused.
   text a history session shows.
 - The entry page's padding rhythm.
 - The recorded contrast mode for the chosen state.
+
+## Revision 12 — one accordion section, not four copies
+
+### Context
+
+Revision 11 gave the General Options drawer its disclosure behaviour. The state
+is one `openSectionId` and one `toggleSection`, but the markup is four copies of
+the same twenty-five lines. Each copy repeats its section id in the body id, the
+`aria-controls`, the `hidden` binding, the collapsed class and the toggle
+argument. A fifth section would be a fifth copy.
+
+There is no second consumer in the app today. Text Options is a flat drawer and
+`LlmPanel`'s Clear Conversation is a one-button disclosure, not a section. This
+revision is therefore duplication removal and a deliberate public surface, not a
+refactor forced by a caller.
+
+### Decisions
+
+- **The component is presentational.** It receives `id`, `label` and `open`, and
+  emits `toggle`. It never changes its own open state.
+- **The group owns the rule.** "At most one section open" stays in the parent,
+  because a section cannot see its siblings.
+- **The body id derives from the id prop.** Two groups on one page must not
+  collide, so the caller passes a qualified id.
+- **The body keeps the revision 11 DOM.** `.accordion-body`, the `collapsed`
+  class, the `hidden` attribute and the in-document slot all stay, so S-146 to
+  S-152 remain the regression guard.
+- **The trigger keeps the revision 11 DOM.** `.accordion-header`,
+  `aria-expanded` and `aria-controls` are unchanged.
+
+### DOM contract
+
+| Hook | Where | Meaning |
+|---|---|---|
+| `.accordion-section` | component root | one disclosure |
+| `.accordion-header` | trigger | the disclosure button |
+| `.accordion-body` | body | the disclosed body, present when closed |
+| `aria-expanded` | trigger | the `open` prop |
+| `aria-controls` | trigger | the body id derived from the `id` prop |
+| `collapsed` | body | present when `open` is false |
+| `hidden` | body | present when `open` is false |
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-161 | unit | it should render an accordion section's label as a trigger button whose `aria-expanded` follows its open prop |
+| S-162 | unit | it should point the trigger's `aria-controls` at one body id derived from its id prop, so two groups on one page cannot collide |
+| S-163 | unit | it should emit toggle when its trigger is clicked and never change its own open state |
+| S-164 | unit | it should keep its body's slot content in the document while closed, marking the body `.accordion-body`, collapsed and hidden |
+| S-165 | unit | it should draw the four General Options sections as instances of the accordion section, one `.accordion-section` per trigger and body |
+
+S-165 is the anti-regression sentence. S-146 to S-152 pin the drawer's behaviour
+and keep passing through the extraction; S-165 pins that the extraction actually
+happened. Without it the component can exist unused, which is what a first run
+of this revision produced.
+
+### Traps
+
+1. **Do not move the open-state rule into the section.** One section cannot know
+   that another is open, and a section that closes itself breaks S-148's group.
+2. **Do not generate an unqualified body id.** Two accordions on one page would
+   then share an `aria-controls` target.
+3. **Do not unmount the body when closed.** The height transition depends on the
+   element staying in the document (S-150).
+4. **Do not rename the existing hooks.** `.accordion-header` and
+   `.accordion-body` are read by the revision 11 tests.
+
+### Out of scope
+
+- The theme-tinted glass, Stats in History, the entry page padding and the
+  contrast mode from revision 11.
+- A generic disclosure primitive for `LlmPanel`, which has different semantics.
