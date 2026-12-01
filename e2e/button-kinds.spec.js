@@ -87,7 +87,7 @@ const summarise = (label, entries) => {
   return entries.length > 12 ? `${label}: ${shown} (and ${entries.length - 12} more)` : `${label}: ${shown}`
 }
 
-const AUDIT_INK = async (page) => page.evaluate(({ KINDS, PANELS }) => {
+const AUDIT_INK = async (page) => page.evaluate(({ KINDS, EXCEPTIONS, PANELS }) => {
   const parse = (value) => {
     const found = /rgba?\(([^)]+)\)/.exec(value)
     if (!found) return null
@@ -142,7 +142,10 @@ const AUDIT_INK = async (page) => page.evaluate(({ KINDS, PANELS }) => {
         .map((button) => getComputedStyle(button).color),
     )
     for (const button of buttons) {
+      // A primary paints the on-primary ink, and the two exceptions draw a
+      // colour or a plus sign as their content, so neither is a label.
       if (button.classList.contains('is-primary')) continue
+      if (EXCEPTIONS.some((kind) => button.classList.contains(kind))) continue
       checked += 1
       const colour = getComputedStyle(button).color
       if (!inks.has(colour)) {
