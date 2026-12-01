@@ -296,6 +296,12 @@ drawer had become a panel the writer must never close.
 | `.references-panel .surface-tabs` / `.reference-entry[data-entry-id]` | the panel's surface head and rows |
 | `.activity-icons [title="References"]` | must not exist in any view |
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -375,6 +381,12 @@ other paths now follow.
 The history table has no `unit` or `e2e` sentence in this revision. The whole
 change sits behind the Tauri commands, and the tests drive those commands through
 the mock app.
+
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
 
 ### Sentences
 
@@ -498,6 +510,12 @@ the control is what makes the absence mean something.
 6. **The item is offered only when there is a match.** A menu item that opens an
    empty chooser is worse than no item.
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -612,6 +630,12 @@ surface, the entry selected. A prefix with no entry behind it is not an action.
 `.reference-lookup` and `.reference-lookup-item` leave the DOM contract; a test
 that finds one is finding leftover code.
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 S-102 … S-106 keep their ids and are restated below; their revision 5 wording
@@ -707,6 +731,12 @@ too: a new page rule copies a nearby one. S-115 reads the four style blocks and
 fails on any chrome token, which is the only check that catches the *next*
 offender before it ships.
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -770,6 +800,12 @@ One colour, one owner.
 This is groundwork for the design pass, not a visual change. The only pixels
 that move are the first paint of `--text-secondary` and any element that was
 painting `.glass` before the token loaded.
+
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
 
 ### Sentences
 
@@ -849,6 +885,12 @@ the theme ink) belong to the e2e layer, where a real browser answers them.
 
 S-121 and S-122 read `src/style.css` directly. A control that hardcodes a colour
 would still pass a class-presence test, so the stylesheet has its own guard.
+
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
 
 ### Sentences
 
@@ -973,6 +1015,12 @@ Each option keeps its meaning in an `aria-label`, which matches its visible text
 
 The line is its own element, not a border on either option. An option's hover
 rule repaints its borders, so a border divider disappeared under the pointer.
+
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
 
 ### Sentences
 
@@ -1121,6 +1169,12 @@ roving tab stop, no arrow keys and no current marker.
 | `aria-current="true"` | selected row only | the current item |
 | `tabindex` | every row | `0` for the current row, `-1` otherwise |
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -1207,6 +1261,12 @@ refactor forced by a caller.
 | `collapsed` | body | present when `open` is false |
 | `hidden` | body | present when `open` is false |
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -1292,6 +1352,12 @@ name. Those fields keep their look and gain a visually hidden label.
 
 Slot props: `id`, `describedBy`, `invalid`.
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -1376,6 +1442,12 @@ or not at all.
 Props: `primary` (boolean, default false), `small` (boolean, default false),
 `type` (string, default `"button"`). Slot: the default slot is the label.
 
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
 ### Sentences
 
 | ID | Layer | Sentence |
@@ -1408,3 +1480,102 @@ Props: `primary` (boolean, default false), `small` (boolean, default false),
 - The round `.add-btn` that the two add options grow out of.
 - The theme-tinted glass, Stats in History, the entry page padding and the
   contrast mode.
+
+## Revision 15 — every button is a kind, and every kind has an ink
+
+### Context
+
+Revision 9 named four control kinds and styled them from tokens. It never
+required a button to be one of them. Measured across `src/**/*.vue`, there are
+95 `<button>` elements and 53 of them carry no kind at all: `tool-btn`,
+`search-btn`, `note-save`, `ai-test-btn`, `history-action`, `llm-tab`,
+`diff-nav-prev`, `nav-delete`, `btn-ghost`, `thesaurus-synonym`, `color-swatch`
+and more. Each one invents its own ink.
+
+The toolbar's Assistant toggle is the clearest symptom. It carries no kind, so
+it takes `--text-secondary`, which the chrome publishes as the theme's ink at
+60%. Its neighbours in the activity bar are kinded and take the full control
+ink. On Mist the toggle resolves to 1.95:1 against the toolbar while the icons
+beside it are at 3.27:1, and on Cream nothing in the chrome clears the text
+floor. Naming the toggle would fix one button. Requiring a kind fixes the class
+of defect.
+
+### Decisions
+
+- **Five kinds, and nothing else.** A button carries `.action-button` (a
+  bordered action), `.control-borderless` (a ghost action), `.control-row` (a
+  control that is a list row), `.control-segment` (one segment of a segmented
+  set) or `.accordion-header` (a disclosure trigger).
+- **Two named exceptions.** `.add-btn` is round because its shape is the
+  control, and `.color-swatch` shows a colour as its content. Both keep their
+  own class and take their ink from the same control tokens as the kinds.
+- **A kind's ink is the control ink.** `--control-text` at rest,
+  `--control-text-hover` under the pointer, `--control-text-active` when chosen,
+  and `--control-on-primary` on a filled primary. No button paints
+  `--text-secondary`, which is the muted ink of a passive label.
+- **Two floors, and only one of them is in doubt.** The resting control ink
+  (`--text-primary`) over the surface a kind publishes clears 4.5:1. It already
+  does: measured over the paper the chrome sits on, the worst case is 4.50. The
+  chosen state paints the accent over the accent tint and misses the floor in
+  nine themes; that is the contrast-mode work recorded with the chosen-state
+  decision, and it is out of scope here.
+- **The mark ink is the secondary token.** `--text-secondary` is published as
+  the theme's ink at 60%, and it is what a glyph paints when its button has no
+  kind. It clears 3:1 in four themes and misses it in the other six.
+- **The surface is what the chrome publishes.** The chrome's surface is
+  `uiGlassBg` composited over `uiBase`, and the paper's surface is the theme's
+  `bg`. A tint that drags a light paper toward the near-black base is not a
+  surface a control may sit on.
+- **The audit has two legs.** A source leg reads every `<button>` tag in
+  `src/**/*.vue`, so a button no test can open still counts. A runtime leg
+  visits the surfaces the app can open and checks the ink it actually paints.
+
+### DOM contract
+
+| Hook | Meaning |
+|---|---|
+| `.action-button` | a bordered action (revision 14) |
+| `.control-borderless` | a ghost action |
+| `.control-row` | a control that is a list row |
+| `.control-segment` | one segment inside `.control-segmented` |
+| `.accordion-header` | a disclosure trigger |
+| `.add-btn` | the round add control, an exception |
+| `.color-swatch` | a colour sample, an exception |
+
+The runtime leg covers the editor, the three left drawers, the assistant, the
+references view and the history view.
+
+The first sentence drafted for this revision asked for the text floor on the
+kind's resting ink. Measured across all ten themes that ink already clears it,
+so the test could only pass at baseline, and a test that cannot fail is not a
+test. Its intent survives in the mark-floor sentence below and in the runtime
+ink audit.
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-182 | unit | it should give every control kind mark that clears the 3:1 floor for a non-text object, in every theme |
+| S-183 | e2e | it should render every button in the app through one of the shared kinds, so no button is styled by a class of its own |
+| S-184 | e2e | it should paint every button’s ink from a control token, so no button takes the muted ink of a passive label |
+
+### Traps
+
+1. **Do not satisfy a floor by lightening the ink alone.** The surface has to
+   clear it too, or a light theme stays muddy and a dark one goes glaring.
+2. **Do not add a sixth kind for one button.** The five cover the shapes the app
+   has. A new kind is a new vocabulary and belongs in a revision.
+3. **Do not keep a button's own class off the element.** The hooks in
+   `src/components/*.spec.js` and `e2e/*.spec.js` address buttons by class, so a
+   kind is added beside the class, never instead of it.
+4. **Do not exempt a button by name in the audit.** The two exceptions are
+   classes, so a third one cannot be smuggled in as a file path.
+5. **Do not measure the muted ink as a button's ink.** A muted label beside a
+   control is not a control.
+
+### Out of scope
+
+- Non-button controls: inputs, selects, textareas, checkboxes.
+- Chips, which are spans.
+- The look of the glass beyond the floors above.
+- The Stats view in History, the entry page padding and the contrast mode.
