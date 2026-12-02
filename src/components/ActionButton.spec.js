@@ -56,25 +56,23 @@ describe('the action button', () => {
   })
 
   it('S-178: hands disabled, pressed, title, tab index and the click handler to the button', () => {
-    const onClick = vi.fn()
-    const wrapper = mount(ActionButton, {
-      attrs: {
-        disabled: true,
-        'aria-pressed': 'true',
-        title: 'Bold (Cmd+B)',
-        tabindex: '-1',
-        onClick,
-      },
+    const disabled = mount(ActionButton, {
+      attrs: { disabled: true, 'aria-pressed': 'true', title: 'Bold (Cmd+B)', tabindex: '-1' },
       slots: { default: 'B' },
     })
 
-    const button = buttonOf(wrapper)
+    const button = buttonOf(disabled)
     expect(button.attributes('disabled')).toBeDefined()
     expect(button.attributes('aria-pressed')).toBe('true')
     expect(button.attributes('title')).toBe('Bold (Cmd+B)')
     expect(button.attributes('tabindex')).toBe('-1')
 
-    button.trigger('click')
+    // The listener is read on a live button. test-utils will not dispatch a
+    // click at a disabled element, so both assertions on one mount would ask
+    // for two opposite things.
+    const onClick = vi.fn()
+    const live = mount(ActionButton, { attrs: { onClick }, slots: { default: 'B' } })
+    buttonOf(live).trigger('click')
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
