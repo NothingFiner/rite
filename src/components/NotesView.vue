@@ -12,7 +12,7 @@
           <button
             v-if="selectedSectionId"
             type="button"
-            class="note-jump"
+            class="note-jump control-borderless"
             title="Go to section"
             aria-label="Go to section"
             @click="jumpToSection"
@@ -22,7 +22,7 @@
           <template v-if="isEditing">
             <button
               type="button"
-              class="note-save"
+              class="note-save control-borderless"
               title="Save note"
               aria-label="Save note"
               @click="saveDraft"
@@ -30,7 +30,7 @@
             <span class="note-edit-divider"></span>
             <button
               type="button"
-              class="note-reset"
+              class="note-reset control-borderless"
               title="Reset edit"
               aria-label="Reset edit"
               @click="resetDraft"
@@ -39,7 +39,7 @@
           <button
             v-else
             type="button"
-            class="note-edit"
+            class="note-edit control-borderless"
             title="Edit note"
             aria-label="Edit note"
             @click="startEditing"
@@ -75,7 +75,7 @@
         <p class="note-recap-text">{{ selectedRecap }}</p>
         <button
           type="button"
-          class="note-insert-recap"
+          class="note-insert-recap control-borderless"
           title="Insert into note"
           aria-label="Insert into note"
           @click="insertRecap"
@@ -87,7 +87,7 @@
              summary that is quietly out of date and otherwise unrefreshable. -->
         <button
           type="button"
-          class="note-regenerate"
+          class="note-regenerate control-borderless"
           title="Regenerate recap"
           aria-label="Regenerate recap"
           @click="regenerateRecap"
@@ -104,7 +104,7 @@
         <button
           v-if="gateOpen"
           type="button"
-          class="note-generate"
+          class="note-generate control-borderless"
           :title="gateGenerateLabel"
           :aria-label="gateGenerateLabel"
           @click="generateRecaps"

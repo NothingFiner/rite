@@ -15,13 +15,13 @@
         <span v-if="changeTargets.total === 0" class="diff-nav-empty">No changes</span>
         <template v-else>
           <button
-            class="diff-nav-prev"
+            class="diff-nav-prev control-borderless"
             :disabled="!canGoPrevious"
             @click="goToPreviousChange"
           >Previous change</button>
           <span class="diff-nav-position">Change {{ currentChange + 1 }} of {{ changeTargets.total }}</span>
           <button
-            class="diff-nav-next"
+            class="diff-nav-next control-borderless"
             :disabled="!canGoNext"
             @click="goToNextChange"
           >Next change</button>

@@ -5,32 +5,32 @@
         <h3 class="drawer-heading">Text Options</h3>
         <div class="drawer-label">Margins</div>
         <div class="zoom-row">
-          <button
-            class="zoom-btn control-bordered"
+          <ActionButton
+            class="zoom-btn"
             :class="{ active: theme.editorMargin === 'compact' }"
             @click="theme.setMargin('compact')"
           >
             Compact
-          </button>
-          <button
-            class="zoom-btn control-bordered"
+          </ActionButton>
+          <ActionButton
+            class="zoom-btn"
             :class="{ active: theme.editorMargin === 'manuscript' }"
             @click="theme.setMargin('manuscript')"
           >
             Manuscript
-          </button>
+          </ActionButton>
         </div>
         <div class="drawer-label">Zoom</div>
         <div class="zoom-row">
-          <button
+          <ActionButton
             v-for="z in [12, 16, 20]"
             :key="z"
-            class="zoom-btn control-bordered"
+            class="zoom-btn"
             :class="{ active: theme.editorZoom === z }"
             @click="theme.setZoom(z)"
           >
             {{ z }}pt
-          </button>
+          </ActionButton>
         </div>
         <FormField id="text-options-font" label="Font" label-class="drawer-label" v-slot="{ id }">
           <select
@@ -86,7 +86,7 @@
             v-for="(entry, index) in THEMES"
             :key="entry.name"
             type="button"
-            class="theme-preset"
+            class="theme-preset control-borderless"
             :class="{ active: theme.matchedPreset === index }"
             @click="theme.selectTheme(index)"
           >
@@ -100,6 +100,7 @@
 
 <script setup>
 import FormField from './FormField.vue'
+import ActionButton from './ActionButton.vue'
 import { THEMES } from '../constants/themes.js'
 
 // Receives the theme, format, and manuscriptFormat composables as props and

@@ -51,7 +51,7 @@
       </div>
       <button
         v-if="mode === 'manuscript'"
-        class="tool-btn go-top-btn"
+        class="tool-btn go-top-btn control-borderless"
         title="Go to top"
         @click="$emit('goToTop')"
       >
@@ -59,7 +59,7 @@
       </button>
       <div class="divider"></div>
       <button
-        class="tool-btn drawer-toggle"
+        class="tool-btn drawer-toggle control-borderless"
         :class="{ active: rightOpen }"
         @click="$emit('toggleRight')"
         :title="rightOpen ? 'Close Assistant' : 'Open Assistant'"

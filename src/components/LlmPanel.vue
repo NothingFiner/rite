@@ -14,7 +14,7 @@
       <button
         v-for="tab in manager.tabs"
         :key="tab.id"
-        class="llm-tab"
+        class="llm-tab control-borderless"
         :class="{ active: tab.id === manager.activeId }"
         :title="tab.label"
         @click="manager.selectSession(tab.id)"
@@ -28,7 +28,7 @@
         >×</span>
       </button>
       <button
-        class="llm-tab llm-tab-new"
+        class="llm-tab llm-tab-new control-borderless"
         aria-label="New chat"
         title="New chat"
         @click="manager.createSession()"
@@ -40,12 +40,12 @@
          and the transcript, so a fresh chat still reaches it. Gated on a
          configured model, the same rule as the other generation controls. -->
     <div v-if="canRegenerateAll" class="llm-regenerate-row">
-      <button
+      <ActionButton
         type="button"
-        class="regenerate-all control-bordered"
+        class="regenerate-all"
         :disabled="busy"
         @click="emit('regenerate-all')"
-      >{{ busy ? 'Regenerating…' : 'Regenerate all' }}</button>
+      >{{ busy ? 'Regenerating…' : 'Regenerate all' }}</ActionButton>
     </div>
 
     <!-- Role selector: the chosen persona's composed body becomes the system
@@ -72,7 +72,7 @@
       <div v-if="chat.messages.length === 0" class="llm-empty">
         <template v-if="!settings.settings.model">
           <p class="llm-empty-text">Configure the AI assistant in General Options → AI Assistant.</p>
-          <button class="llm-empty-btn control-bordered is-primary" @click="$emit('openSettings')">Open General Options</button>
+          <ActionButton class="llm-empty-btn" primary @click="$emit('openSettings')">Open General Options</ActionButton>
         </template>
         <template v-else-if="!chat.selectedRoleName">
           <p class="llm-empty-text">Pick a role above, then type a question. Type / for built-in commands.</p>
@@ -115,7 +115,7 @@
         <button
           v-for="(preset, index) in slashMatches"
           :key="preset.id"
-          class="llm-slash-item"
+          class="llm-slash-item control-borderless"
           :class="{ active: index === selectIndex }"
           :title="preset.prompt"
           @mousedown.prevent
@@ -147,12 +147,12 @@
           :disabled="busy"
         ></textarea>
       </FormField>
-      <button v-if="!busy" class="llm-send-btn control-bordered is-primary" :disabled="!chat.input.trim()" @click="onSend">
+      <ActionButton v-if="!busy" class="llm-send-btn" primary :disabled="!chat.input.trim()" @click="onSend">
         Send
-      </button>
-      <button v-else class="llm-send-btn llm-stop-btn control-bordered" @click="manager.stopActive">
+      </ActionButton>
+      <ActionButton v-else class="llm-send-btn llm-stop-btn" @click="manager.stopActive">
         Stop
-      </button>
+      </ActionButton>
     </div>
     <div class="llm-scope-row">
       <FormField :id="scopeSelect" label="Feedback Target: " label-class="llm-scope-label" v-slot="{ id }">
@@ -216,23 +216,23 @@
          proxy. -->
     <p v-if="chat.retrievalError" class="llm-retrieval-error">{{ chat.retrievalError }}</p>
     <div class="llm-clear-row">
-       <button
-          class="llm-clear-btn control-bordered"
+       <ActionButton
+          class="llm-clear-btn"
           :disabled="busy"
           :aria-expanded="clearOpen"
           aria-controls="clearConfirm"
           @click="toggleClearOpen"
         >
           {{ clearOpen ? 'Cancel' : 'Clear Conversation'}}
-        </button>
+        </ActionButton>
       <transition name="slide-fade">
-        <button
-          class="llm-clear-btn control-bordered"
+        <ActionButton
+          class="llm-clear-btn"
           :disabled="busy"
           v-show="clearOpen"
           @click="chat.clear"
           id="clearConfirm"
-        >Confirm Clear</button>
+        >Confirm Clear</ActionButton>
       </transition>
     </div>
   </div>
@@ -241,6 +241,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import FormField from './FormField.vue'
+import ActionButton from './ActionButton.vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { matchSlashCommands, estimateContextTokens } from '../composables/useChat.js'

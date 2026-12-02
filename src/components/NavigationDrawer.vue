@@ -31,9 +31,9 @@
                   @click.stop
                 />
               </FormField>
-              <button class="nav-confirm" @click.stop="confirmRename(item)">&#10003;</button>
+              <button class="nav-confirm control-borderless" @click.stop="confirmRename(item)">&#10003;</button>
             </span>
-            <!-- The row control (S-001): a native <button> named by the display
+            <!-- The row control (S-001): the row takes the display
                  title via aria-label (SPEC decision 8), carrying the list's
                  single roving tab stop (SPEC decision 2) and the row id, so the
                  control itself answers [data-nav-id][aria-current="true"] for
@@ -61,33 +61,35 @@
                  selecting the section. -->
             <button
               v-if="!editingIds.has(item.id) && props.activeId === item.id"
-              class="nav-edit"
+              class="nav-edit control-borderless"
               @click.stop="startRename(item)"
               :title="item.sectionType === 'chapter' ? 'Rename subtitle' : 'Rename section'"
             >&#9998;</button>
             <button
               v-if="!editingIds.has(item.id) && props.activeId === item.id"
-              class="nav-delete"
+              class="nav-delete control-borderless"
               @click.stop="onDelete(item.id)"
             >&#10005;</button>
-            <button
-              class="nav-type-toggle control-bordered control-sm"
+            <ActionButton
+              class="nav-type-toggle"
+              small
               :class="{ chapter: item.sectionType === 'chapter' }"
               :aria-pressed="item.sectionType === 'chapter' ? 'true' : 'false'"
               @click.stop="toggleType(item)"
               :title="item.sectionType === 'chapter'
                 ? 'Chapter (auto-numbered). Click to make a freeform Section.'
                 : 'Section (freeform title). Click to make an auto-numbered Chapter.'"
-            >{{ item.sectionType === 'chapter' ? 'Ch' : '§' }}</button>
-            <button
-              class="nav-hidden-toggle control-bordered control-sm"
+            >{{ item.sectionType === 'chapter' ? 'Ch' : '§' }}</ActionButton>
+            <ActionButton
+              class="nav-hidden-toggle"
+              small
               :class="{ hidden: item.hidden }"
               :aria-pressed="item.hidden ? 'true' : 'false'"
               @click.stop="toggleHidden(item)"
               :title="item.hidden
                 ? 'Hidden: no heading in the manuscript or its TOC (body still renders, own page). Click to show the heading.'
                 : 'Shown. Click to hide this heading from the manuscript and its TOC.'"
-            ><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z"/><circle cx="8" cy="8" r="2.2" class="nav-hidden-pupil" fill="var(--input-bg)"/></svg></button>
+            ><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z"/><circle cx="8" cy="8" r="2.2" class="nav-hidden-pupil" fill="var(--input-bg)"/></svg></ActionButton>
             <span class="nav-page">p. {{ item.page }}</span>
           </li>
         </ul>
@@ -104,9 +106,9 @@
           </button>
           <transition name="slide-fade">
             <div v-if="props.expanded" class="add-options">
-              <button class="add-confirm control-bordered is-primary" aria-label="Add Chapter" @click="addChapter">Add Chapter</button>
+              <ActionButton class="add-confirm" primary aria-label="Add Chapter" @click="addChapter">Add Chapter</ActionButton>
               <span class="add-divider" aria-hidden="true"></span>
-              <button class="add-confirm control-bordered is-primary" aria-label="Add Section" @click="addSection">Add Section</button>
+              <ActionButton class="add-confirm" primary aria-label="Add Section" @click="addSection">Add Section</ActionButton>
             </div>
           </transition>
         </div>
@@ -119,6 +121,7 @@
 import { ref, computed, nextTick, watch, onBeforeUnmount } from 'vue'
 import FormField from './FormField.vue'
 import { dropHalf, toAfterIdFor, reorderedIds } from '../composables/useOutlineDrag.js'
+import ActionButton from './ActionButton.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -613,7 +616,7 @@ watch(sections, () => {
   box-shadow: inset 0 -2px 0 0 var(--accent);
 }
 
-/* The row control (S-001): a native <button> is the keyboard contract. The
+/* The row control (S-001): a native button element is the keyboard contract. The
    default button chrome is reset, and the title span's flex slot moves up
    onto the button. The row box comes from the global .control-row rule in
    src/style.css, which gives this row the notes and reference rows' geometry

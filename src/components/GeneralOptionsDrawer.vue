@@ -98,7 +98,7 @@
               <option value="" disabled>Choose a model…</option>
               <option v-for="name in modelList" :key="name" :value="name">{{ name }}</option>
             </select>
-            <button class="ai-refresh-btn" @click="fetchModelList" :disabled="modelsLoading" title="Refresh model list">
+            <button class="ai-refresh-btn control-borderless" @click="fetchModelList" :disabled="modelsLoading" title="Refresh model list">
               {{ modelsLoading ? '…' : '↻' }}
             </button>
           </FormField>
@@ -143,7 +143,7 @@
             pull the model there (e.g. ollama pull nomic-embed-text). Test it
             below before relying on it.
           </p>
-          <button class="ai-test-btn" @click="testEmbeddings" :disabled="testingEmbeddings">
+          <button class="ai-test-btn control-borderless" @click="testEmbeddings" :disabled="testingEmbeddings">
             {{ testingEmbeddings ? 'Testing…' : 'Test embeddings' }}
           </button>
           <p v-if="embeddingsTestResult" class="ai-test-result" :class="{ ok: embeddingsTestOk }">
@@ -184,14 +184,14 @@
             <span class="summaries-label">Manuscript summaries</span>
             <div class="summaries-buttons">
               <button
-                class="ai-test-btn"
+                class="ai-test-btn control-borderless"
                 :disabled="!summaries || summaries.summariesBusy"
                 @click="summaries && summaries.generateSummaries()"
               >
                 {{ summaries && summaries.summaryStatus === 'generating' ? 'Generating…' : 'Generate summaries' }}
               </button>
               <button
-                class="ai-test-btn"
+                class="ai-test-btn control-borderless"
                 :disabled="!summaries || summaries.summariesBusy"
                 @click="summaries && summaries.refreshStaleSummaries()"
               >
@@ -254,7 +254,7 @@
             larger-context model.
           </p>
 
-          <button class="ai-test-btn" @click="testConnection" :disabled="testingConnection">
+          <button class="ai-test-btn control-borderless" @click="testConnection" :disabled="testingConnection">
             {{ testingConnection ? 'Testing…' : 'Test connection' }}
           </button>
           <p v-if="testResult" class="ai-test-result" :class="{ ok: testOk }">
@@ -282,15 +282,15 @@
                 {{ role.name }}
               </span>
               <span class="role-actions">
-                <button v-if="role.isBuiltIn" class="role-mini-btn" @click="roles.copyToCustom(role)" title="Copy to a custom role">copy</button>
+                <button v-if="role.isBuiltIn" class="role-mini-btn control-borderless" @click="roles.copyToCustom(role)" title="Copy to a custom role">copy</button>
                 <template v-else>
-                  <button class="role-mini-btn" @click="roles.startEdit(role)" title="Edit">edit</button>
-                  <button class="role-mini-btn danger" @click="roles.remove(role)" title="Delete">delete</button>
+                  <button class="role-mini-btn control-borderless" @click="roles.startEdit(role)" title="Edit">edit</button>
+                  <button class="role-mini-btn control-borderless danger" @click="roles.remove(role)" title="Delete">delete</button>
                 </template>
               </span>
             </li>
           </ul>
-          <button class="ai-test-btn" @click="roles.startNew" :disabled="roles.isCreating || roles.editing">+ New role</button>
+          <button class="ai-test-btn control-borderless" @click="roles.startNew" :disabled="roles.isCreating || roles.editing">+ New role</button>
 
           <div v-if="roles.isCreating || roles.editing" class="role-editor">
             <FormField
@@ -310,9 +310,9 @@
             <p class="ai-context-hint">The shared analytical-only rules (never write prose into the doc) are always applied on top — you only edit this role's persona.</p>
             <p v-if="roles.roleError" class="ai-test-result">{{ roles.roleError }}</p>
             <div class="role-editor-actions">
-              <button class="ai-test-btn" @click="roles.save" :disabled="roles.roleSaving">{{ roles.roleSaving ? 'Saving…' : 'Save' }}</button>
-              <button class="ai-test-btn ghost" @click="roles.cancelEdit">Cancel</button>
-              <button v-if="!roles.isCreating && roles.editing" class="ai-test-btn danger" @click="roles.remove(roles.editing)">Delete</button>
+              <button class="ai-test-btn control-borderless" @click="roles.save" :disabled="roles.roleSaving">{{ roles.roleSaving ? 'Saving…' : 'Save' }}</button>
+              <button class="ai-test-btn control-borderless ghost" @click="roles.cancelEdit">Cancel</button>
+              <button v-if="!roles.isCreating && roles.editing" class="ai-test-btn control-borderless danger" @click="roles.remove(roles.editing)">Delete</button>
             </div>
           </div>
         </AccordionSection>

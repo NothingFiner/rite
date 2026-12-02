@@ -19,8 +19,8 @@
           aria-label="Entry name"
           @keydown.enter="saveName"
         >
-        <button type="button" class="reference-name-save control-bordered" @click="saveName">Save name</button>
-        <button type="button" class="reference-name-cancel control-bordered" @click="cancelNameEdit">Cancel</button>
+        <ActionButton type="button" class="reference-name-save" @click="saveName">Save name</ActionButton>
+        <ActionButton type="button" class="reference-name-cancel" @click="cancelNameEdit">Cancel</ActionButton>
         <p v-if="hasCurrentNameError" class="reference-name-error">{{ nameError }}</p>
       </template>
     </div>
@@ -50,8 +50,8 @@
         class="reference-definition-source"
         aria-label="Definition source"
       ></textarea>
-      <button type="button" class="reference-save control-bordered" @click="saveDefinition">Save definition</button>
-      <button type="button" class="reference-edit-cancel control-bordered" @click="cancelDefinitionEdit">Cancel</button>
+      <ActionButton type="button" class="reference-save" @click="saveDefinition">Save definition</ActionButton>
+      <ActionButton type="button" class="reference-edit-cancel" @click="cancelDefinitionEdit">Cancel</ActionButton>
     </template>
     <template v-else-if="hasDefinition">
       <div
@@ -81,7 +81,7 @@
             <span class="reference-alias control-chip">{{ alias }}</span>
             <button
               type="button"
-              class="reference-alias-remove"
+              class="reference-alias-remove control-borderless"
               :data-alias="alias"
               aria-label="Remove alias"
               @click="emit('remove-alias', alias)"
@@ -95,7 +95,7 @@
           aria-label="New alias"
           @keydown.enter="submitAlias"
         >
-        <button type="button" class="reference-alias-add control-bordered" @click="submitAlias">Add alias</button>
+        <ActionButton type="button" class="reference-alias-add" @click="submitAlias">Add alias</ActionButton>
       </div>
       <div class="reference-group" data-group="tags">
         <div class="reference-rail-label">Tags</div>
@@ -108,7 +108,7 @@
             <span class="reference-tag control-chip">{{ tag }}</span>
             <button
               type="button"
-              class="reference-tag-remove"
+              class="reference-tag-remove control-borderless"
               :data-tag="tag"
               aria-label="Remove tag"
               @click="emit('remove-tag', tag)"
@@ -122,7 +122,7 @@
           aria-label="New tag"
           @keydown.enter="submitTag"
         >
-        <button type="button" class="reference-tag-add control-bordered" @click="submitTag">Add tag</button>
+        <ActionButton type="button" class="reference-tag-add" @click="submitTag">Add tag</ActionButton>
       </div>
       <div class="reference-group" data-group="facts">
         <div class="reference-rail-label">Facts</div>
@@ -151,7 +151,7 @@
           aria-label="Fact value"
           @keydown.enter="submitFact"
         >
-        <button type="button" class="reference-fact-add control-bordered" @click="submitFact">Add fact</button>
+        <ActionButton type="button" class="reference-fact-add" @click="submitFact">Add fact</ActionButton>
       </div>
       <!-- Where the entry shows up in the manuscript, scanned at read time. The
            parent owns the record, so the rows and the picker only report a
@@ -201,26 +201,26 @@
       <!-- A merge rewrites the record, so the survivor is named behind an
            explicit offer: the writer starts it, then picks the entry to keep. -->
       <div v-if="mergeTargets.length" class="reference-merge-block">
-        <button
+        <ActionButton
           v-if="!mergeOpen"
           type="button"
-          class="reference-merge control-bordered"
+          class="reference-merge"
           @click="mergeOpen = true"
-        >Merge…</button>
+        >Merge…</ActionButton>
         <template v-else>
           <button
             v-for="target in mergeTargets"
             :key="target.id"
             type="button"
-            class="reference-merge-target"
+            class="reference-merge-target control-borderless"
             :data-entry-id="target.id"
             @click="chooseMerge(target.id)"
           >{{ entryDisplayName(target) }}</button>
-          <button
+          <ActionButton
             type="button"
-            class="reference-merge-cancel control-bordered"
+            class="reference-merge-cancel"
             @click="mergeOpen = false"
-          >Cancel</button>
+          >Cancel</ActionButton>
         </template>
       </div>
     </aside>
@@ -236,6 +236,7 @@ import { computed, ref, watch, nextTick } from 'vue'
 import { renderReferenceMarkdown } from '../composables/useMarkdown.js'
 import { entryDisplayName } from '../composables/useReferences.js'
 import { paperPalette } from '../composables/paperPalette.js'
+import ActionButton from './ActionButton.vue'
 
 const props = defineProps({
   entry: { type: Object, required: true },
