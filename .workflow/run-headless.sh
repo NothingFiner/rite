@@ -153,6 +153,22 @@ if [ "$RUNNER" = "docker" ]; then
   docker build -q -t "$IMAGE" -f .workflow/Dockerfile .workflow >/dev/null
 fi
 
+# goose keeps its secrets in the login keychain, and a keychain item only trusts
+# the binary that was configured for it. Upgrading goose therefore leaves the
+# item readable by the old binary and refused by the new one, and a headless run
+# cannot answer the prompt. A file the operator owns has neither problem. It is
+# read first and the key exported, because goose prefers the environment and
+# then never touches the keychain.
+#   ~/.config/goose-workflow.env  ->  OLLAMA_CLOUD_API_KEY=...
+SECRETS_FILE="${WORKFLOW_SECRETS:-$HOME/.config/goose-workflow.env}"
+if [ -f "$SECRETS_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$SECRETS_FILE"
+  set +a
+  echo "secrets: read from $SECRETS_FILE"
+fi
+
 # Preflight: goose is useless without a provider, and the container starts with
 # an empty HOME by design — it can NOT read ~/.config/goose (provider settings)
 # or the macOS keychain (API keys). The provider therefore has to be exported in
@@ -226,6 +242,17 @@ if [ "$RUNNER" = "native" ]; then
   if [ -z "${GOOSE_PROVIDER:-}" ]; then
     echo "FATAL: no provider. Export the key and provider in this shell:" >&2
     echo "  export GOOSE_PROVIDER=ollama_cloud  OLLAMA_CLOUD_API_KEY=..." >&2
+    exit 5
+  fi
+  # goose reports a missing key only after the recipe has loaded, which is three
+  # failed iterations at 45 minutes each. Checking here makes it one line.
+  # WORKFLOW_TRUST_KEYCHAIN=1 skips the check when goose can read its own entry.
+  if [ -n "$KEY_VAR" ] && [ -z "${!KEY_VAR:-}" ] && [ "${WORKFLOW_TRUST_KEYCHAIN:-0}" != "1" ]; then
+    echo "FATAL: provider '$GOOSE_PROVIDER' needs $KEY_VAR, and it is empty." >&2
+    echo "  Write it once to $SECRETS_FILE and re-run:" >&2
+    echo "    install -m 600 /dev/null $SECRETS_FILE" >&2
+    echo "    echo '$KEY_VAR=...' >> $SECRETS_FILE" >&2
+    echo "  Or run 'goose configure' to re-approve the keychain entry for this binary." >&2
     exit 5
   fi
   echo "provider preflight: native goose, provider '$GOOSE_PROVIDER'"
