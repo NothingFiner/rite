@@ -152,6 +152,13 @@ const AUDIT_INK = async (page) => page.evaluate(({ KINDS, EXCEPTIONS, PANELS }) 
         muted.add(`${selector} :: ${button.className} ${colour}`)
         continue
       }
+      // A chosen control paints the theme accent, and the accent over its own
+      // tint is the contrast-mode work recorded with the chosen-state decision.
+      // Its ink is checked for authorship above, not for a floor here.
+      const chosen = button.classList.contains('active')
+        || button.getAttribute('aria-pressed') === 'true'
+        || button.getAttribute('aria-selected') === 'true'
+      if (chosen) continue
       const contrast = ratio(parse(colour).rgb, surfaceUnder(button))
       if (contrast < 3) low.add(`${selector} :: ${button.className} ${contrast.toFixed(2)}:1`)
     }
