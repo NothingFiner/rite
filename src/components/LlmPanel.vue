@@ -504,22 +504,13 @@ watch(
   border-radius: 6px;
   border: 1px solid var(--bg-glass-border);
   background: var(--input-bg);
-  color: var(--text-secondary);
   font-size: 11px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.llm-tab:hover {
-  border-color: var(--accent);
-  color: var(--text-primary);
-}
-
 .llm-tab.active {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-  color: var(--text-primary);
-  font-weight: 600;
+  border-color: var(--control-active-border);
 }
 
 .llm-tab-label {

@@ -82,16 +82,16 @@
         </template>
         <div class="drawer-label">Presets</div>
         <div class="preset-row">
-          <button
+          <ActionButton
             v-for="(entry, index) in THEMES"
             :key="entry.name"
-            type="button"
-            class="theme-preset control-borderless"
+            class="theme-preset"
+            small
             :class="{ active: theme.matchedPreset === index }"
             @click="theme.selectTheme(index)"
           >
             {{ entry.name }}
-          </button>
+          </ActionButton>
         </div>
       </div>
     </div>
@@ -315,18 +315,8 @@ const palette = []
   height: 24px;
   padding: 0 10px;
   border-radius: 6px;
-  border: 1px solid var(--bg-glass-border);
-  background: transparent;
-  color: var(--text-secondary);
   font-size: 12px;
 }
 
 /* The current preset marks itself with the zoom control's active grammar, so
-   both marks read as one pattern inside the drawer. */
-.theme-preset.active {
-  background: var(--accent-bg);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-</style>
+   both marks read as one pattern inside the drawer. */</style>

@@ -459,7 +459,6 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: 12px;
   line-height: 1;
-  color: var(--note-text-muted, var(--note-text));
   opacity: 0.75;
   background: none;
   border: none;
@@ -476,9 +475,7 @@ onBeforeUnmount(() => {
 .note-insert-recap:hover,
 .note-generate:hover,
 .note-regenerate:hover {
-  color: var(--note-text);
   opacity: 1;
-  background: var(--note-hover-bg, transparent);
 }
 
 .note-edit-divider {

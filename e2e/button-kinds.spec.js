@@ -87,51 +87,54 @@ const summarise = (label, entries) => {
   return entries.length > 12 ? `${label}: ${shown} (and ${entries.length - 12} more)` : `${label}: ${shown}`
 }
 
-const AUDIT_INK = async (page) => page.evaluate(({ KINDS, EXCEPTIONS, PANELS }) => {
-  const muted = new Set()
-  let checked = 0
-  const panels = []
-  for (const selector of PANELS) {
-    const panel = document.querySelector(selector)
-    if (!panel) continue
-    const buttons = [...panel.querySelectorAll('button')]
-      .filter((button) => button.getClientRects().length > 0 && !button.disabled)
-    if (buttons.length === 0) continue
-    panels.push(selector)
-    const inks = new Set(
-      buttons
-        .filter((button) => KINDS.some((kind) => button.classList.contains(kind)))
-        .filter((button) => !button.classList.contains('is-primary'))
-        .map((button) => getComputedStyle(button).color),
-    )
-    for (const button of buttons) {
-      // A primary paints the on-primary ink, and the two exceptions draw a
-      // colour or a plus sign as their content, so neither is a label.
-      if (button.classList.contains('is-primary')) continue
-      if (EXCEPTIONS.some((kind) => button.classList.contains(kind))) continue
-      checked += 1
-      const colour = getComputedStyle(button).color
-      if (!inks.has(colour)) {
-        muted.add(`${selector} :: ${button.className} ${colour}`)
-        continue
-      }
-    }
+const AUDIT_INK = async (page) => page.evaluate(({ EXCEPTIONS }) => {
+  // The ink a kind must paint, read from the token chain at the button itself.
+  // A probe resolves --control-text in that element's own context, so a panel
+  // where every control drifted to the muted ink cannot look correct.
+  const expectedInk = (button) => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--control-text)'
+    button.appendChild(probe)
+    const ink = getComputedStyle(probe).color
+    probe.remove()
+    return ink
   }
-  // One entry per class rather than per element: a colour picker repeats the
-  // same swatch a hundred times, and the list has to stay readable.
-  return { checked, panels, muted: [...muted] }
+
+  const off = new Set()
+  let checked = 0
+  for (const button of document.querySelectorAll('button')) {
+    if (!button.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue
+    if (button.disabled) continue
+    // A primary paints the on-primary ink, the two exceptions draw a colour
+    // or a plus sign, and a chosen control paints the accent.
+    if (button.classList.contains('is-primary')) continue
+    if (EXCEPTIONS.some((kind) => button.classList.contains(kind))) continue
+    const chosen = button.classList.contains('active')
+      || button.classList.contains('selected')
+      || button.getAttribute('aria-pressed') === 'true'
+      || button.getAttribute('aria-selected') === 'true'
+    if (chosen) continue
+    checked += 1
+    const painted = getComputedStyle(button).color
+    const expected = expectedInk(button)
+    if (painted !== expected) off.add(`${button.className || '(no class)'} :: ${painted} not ${expected}`)
+  }
+  return { checked, off: [...off] }
 }, AUDIT)
 
 test('S-184: every button paints the control ink of the surface it sits on', async ({ page }) => {
   await openApp(page)
 
-  const totals = { checked: 0, surfaces: [], muted: [] }
+  const totals = { checked: 0, surfaces: [], off: new Set() }
   const visit = async (label) => {
+    // Colours animate for 120ms when a view switches the palette, so the
+    // audit reads the settled paint rather than a frame of the change.
+    await page.waitForTimeout(300)
     const found = await AUDIT_INK(page)
     expect(found.checked, `the audit found no buttons in ${label}`).toBeGreaterThan(0)
     totals.checked += found.checked
     totals.surfaces.push(label)
-    totals.muted.push(...found.muted.map((entry) => `${label} :: ${entry}`))
+    found.off.forEach((entry) => totals.off.add(`${label} :: ${entry}`))
   }
 
   await visit('the editor')
@@ -165,5 +168,5 @@ test('S-184: every button paints the control ink of the surface it sits on', asy
 
   expect(totals.surfaces.length, 'the tour opened too few surfaces').toBeGreaterThanOrEqual(6)
   expect(totals.checked, 'the audit checked no buttons').toBeGreaterThan(20)
-  expect(totals.muted, summarise('buttons off the control ink', totals.muted)).toEqual([])
+  expect([...totals.off], summarise('buttons off the control ink', [...totals.off])).toEqual([])
 })
