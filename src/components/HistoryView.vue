@@ -12,8 +12,8 @@
   -->
   <div class="history-view">
     <div class="history-view-header">
-      <button class="history-back" @click="$emit('back')">
-        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="history-back control-borderless" @click="$emit('back')">
+        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
           <path d="M228 128a8 8 0 0 1-8 8H44l68 68a8 8 0 0 1-11.3 11.3l-80-80a8 8 0 0 1 0-11.3l80-80A8 8 0 0 1 112 44L44 112h176a8 8 0 0 1 8 8Z" />
         </svg>
         Back to editor
@@ -30,12 +30,12 @@
            `leftDrawerOpen && leftDrawerMode === 'history'` so the button reflects
            the drawer's real state, including after Escape closes it. -->
       <button
-        class="history-versions-toggle"
+        class="history-versions-toggle control-borderless"
         :class="{ active: versionsOpen }"
         :title="versionsOpen ? 'Hide version list' : 'Show version list'"
         @click="$emit('toggle-versions')"
       >
-        <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="96" y1="64" x2="208" y2="64" />
           <line x1="96" y1="128" x2="208" y2="128" />
           <line x1="96" y1="192" x2="208" y2="192" />
@@ -111,15 +111,9 @@ defineEmits(['back', 'toggle-versions'])
   border-radius: 5px;
   border: 1px solid var(--bg-glass-border);
   background: transparent;
-  color: var(--text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
-}
-
-.history-back:hover {
-  background: var(--hover-bg-strong);
-  color: var(--text-primary);
 }
 
 .history-view-title {
@@ -141,7 +135,6 @@ defineEmits(['back', 'toggle-versions'])
   border-radius: 5px;
   border: 1px solid var(--bg-glass-border);
   background: transparent;
-  color: var(--text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;

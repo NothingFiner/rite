@@ -236,8 +236,9 @@ test('S-134: paints the rail and format controls in the writer’s ink', async (
   expect(chrome.border).toMatch(/^rgba\(81, 83, 89, 0\.\d+\)$/)
 
   // Positive control: the app container does publish the muted ink, so the
-  // assertions above are not passing because every token went stale.
-  expect(chrome.secondary).toBe('#51535999')
+  // assertions above are not passing because every token went stale. The alpha
+  // is not pinned: revision 15 raises it until the mark clears 3:1.
+  expect(chrome.secondary).toMatch(/^#515359[0-9a-f]{2}$/i)
 })
 
 test('S-135: clears 3:1 between every control and the surface behind it', async ({ page }) => {

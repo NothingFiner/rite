@@ -5,32 +5,32 @@
         <h3 class="drawer-heading">Text Options</h3>
         <div class="drawer-label">Margins</div>
         <div class="zoom-row">
-          <button
-            class="zoom-btn control-bordered"
+          <ActionButton
+            class="zoom-btn"
             :class="{ active: theme.editorMargin === 'compact' }"
             @click="theme.setMargin('compact')"
           >
             Compact
-          </button>
-          <button
-            class="zoom-btn control-bordered"
+          </ActionButton>
+          <ActionButton
+            class="zoom-btn"
             :class="{ active: theme.editorMargin === 'manuscript' }"
             @click="theme.setMargin('manuscript')"
           >
             Manuscript
-          </button>
+          </ActionButton>
         </div>
         <div class="drawer-label">Zoom</div>
         <div class="zoom-row">
-          <button
+          <ActionButton
             v-for="z in [12, 16, 20]"
             :key="z"
-            class="zoom-btn control-bordered"
+            class="zoom-btn"
             :class="{ active: theme.editorZoom === z }"
             @click="theme.setZoom(z)"
           >
             {{ z }}pt
-          </button>
+          </ActionButton>
         </div>
         <FormField id="text-options-font" label="Font" label-class="drawer-label" v-slot="{ id }">
           <select
@@ -82,16 +82,16 @@
         </template>
         <div class="drawer-label">Presets</div>
         <div class="preset-row">
-          <button
+          <ActionButton
             v-for="(entry, index) in THEMES"
             :key="entry.name"
-            type="button"
             class="theme-preset"
+            small
             :class="{ active: theme.matchedPreset === index }"
             @click="theme.selectTheme(index)"
           >
             {{ entry.name }}
-          </button>
+          </ActionButton>
         </div>
       </div>
     </div>
@@ -100,6 +100,7 @@
 
 <script setup>
 import FormField from './FormField.vue'
+import ActionButton from './ActionButton.vue'
 import { THEMES } from '../constants/themes.js'
 
 // Receives the theme, format, and manuscriptFormat composables as props and
@@ -314,18 +315,8 @@ const palette = []
   height: 24px;
   padding: 0 10px;
   border-radius: 6px;
-  border: 1px solid var(--bg-glass-border);
-  background: transparent;
-  color: var(--text-secondary);
   font-size: 12px;
 }
 
 /* The current preset marks itself with the zoom control's active grammar, so
-   both marks read as one pattern inside the drawer. */
-.theme-preset.active {
-  background: var(--accent-bg);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-</style>
+   both marks read as one pattern inside the drawer. */</style>

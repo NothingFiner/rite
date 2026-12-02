@@ -54,14 +54,14 @@
 
       <div class="drawer-footer" v-if="history.selectedTimestamp && hasLastPath">
         <button
-          class="history-action"
+          class="history-action control-borderless"
           :disabled="history.loading"
           @click="onRestore"
         >
           Restore this version
         </button>
         <button
-          class="history-action secondary"
+          class="history-action secondary control-borderless"
           :disabled="history.loading"
           @click="onDiff"
         >

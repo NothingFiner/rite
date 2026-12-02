@@ -69,12 +69,12 @@
       <!-- One add control per surface, a plain button with no menu gate. A
            click reports the kind upward. The shell owns creating the entry. -->
       <div class="reference-add">
-        <button
+        <ActionButton
           type="button"
-          class="reference-add-option control-bordered"
+          class="reference-add-option"
           :data-add-kind="addKind"
           @click="emit('add-entry', addKind)"
-        >New {{ addKind }}</button>
+        >New {{ addKind }}</ActionButton>
       </div>
     </div>
   </div>
@@ -93,6 +93,7 @@
 import { computed } from 'vue'
 import { noteEntries } from '../composables/useNotes.js'
 import { entriesForSurface, entryDisplayName } from '../composables/useReferences.js'
+import ActionButton from './ActionButton.vue'
 
 // The rows paint with the chrome palette, except the selected one: the theme
 // accent stays its colour (S-022's e2e pins it), and a saturated accent reads on
