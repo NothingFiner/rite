@@ -21,10 +21,10 @@
           />
         </FormField>
         <div class="prompt-actions">
-          <button class="btn-ghost" @click="$emit('cancel')">Cancel</button>
-          <button class="btn-primary" :disabled="!canConfirm" @click="confirm">
+          <button class="btn-ghost control-borderless" @click="$emit('cancel')">Cancel</button>
+          <ActionButton class="btn-primary" primary :disabled="!canConfirm" @click="confirm">
             {{ confirmLabel }}
-          </button>
+          </ActionButton>
         </div>
       </div>
     </div>
@@ -34,6 +34,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import FormField from './FormField.vue'
+import ActionButton from './ActionButton.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },

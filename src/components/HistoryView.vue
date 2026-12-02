@@ -12,7 +12,7 @@
   -->
   <div class="history-view">
     <div class="history-view-header">
-      <button class="history-back" @click="$emit('back')">
+      <button class="history-back control-borderless" @click="$emit('back')">
         <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M228 128a8 8 0 0 1-8 8H44l68 68a8 8 0 0 1-11.3 11.3l-80-80a8 8 0 0 1 0-11.3l80-80A8 8 0 0 1 112 44L44 112h176a8 8 0 0 1 8 8Z" />
         </svg>
@@ -30,7 +30,7 @@
            `leftDrawerOpen && leftDrawerMode === 'history'` so the button reflects
            the drawer's real state, including after Escape closes it. -->
       <button
-        class="history-versions-toggle"
+        class="history-versions-toggle control-borderless"
         :class="{ active: versionsOpen }"
         :title="versionsOpen ? 'Hide version list' : 'Show version list'"
         @click="$emit('toggle-versions')"

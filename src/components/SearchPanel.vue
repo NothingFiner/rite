@@ -17,17 +17,17 @@
         />
       </FormField>
       <span class="match-count">{{ matchText }}</span>
-      <button class="search-btn" @click="findPrev" title="Previous">&#8593;</button>
-      <button class="search-btn" @click="findNext" title="Next">&#8595;</button>
+      <button class="search-btn control-borderless" @click="findPrev" title="Previous">&#8593;</button>
+      <button class="search-btn control-borderless" @click="findNext" title="Next">&#8595;</button>
       <button
-        class="search-btn toggle"
+        class="search-btn toggle control-borderless"
         :class="{ active: showReplace }"
         @click="toggleReplace"
         title="Toggle Replace"
       >
         &#8644;
       </button>
-      <button class="search-btn close" @click="close" title="Close">&times;</button>
+      <button class="search-btn close control-borderless" @click="close" title="Close">&times;</button>
     </div>
     <div v-if="showReplace" class="replace-row">
       <FormField id="search-replace" label="Replace" hide-label v-slot="{ id }">
@@ -42,8 +42,8 @@
           @keydown.enter.prevent="replace"
         />
       </FormField>
-      <button class="search-btn primary" @click="replace">Replace</button>
-      <button class="search-btn primary" @click="replaceAll">Replace All</button>
+      <ActionButton class="search-btn primary" primary @click="replace">Replace</ActionButton>
+      <ActionButton class="search-btn primary" primary @click="replaceAll">Replace All</ActionButton>
     </div>
   </div>
   </transition>
@@ -52,6 +52,7 @@
 <script setup>
 import { ref, watch, nextTick, computed } from 'vue'
 import FormField from './FormField.vue'
+import ActionButton from './ActionButton.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },

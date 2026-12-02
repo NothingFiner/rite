@@ -19,9 +19,9 @@
       <div class="activity-divider" v-if="viewMode === 'editor'"></div>
     </Transition>
     <TransitionGroup name="format-slide" tag="div" class="activity-format" v-if="viewMode === 'editor'">
-      <button
+      <ActionButton
         key="bold"
-        class="activity-icon format-btn control-bordered"
+        class="activity-icon format-btn"
         :class="{ active: formats?.bold }"
         :disabled="!cursorActive"
         title="Bold (Cmd+B)"
@@ -32,10 +32,10 @@
         @click="$emit('toggleFormat', 'bold')"
       >
         <b>B</b>
-      </button>
-      <button
+      </ActionButton>
+      <ActionButton
         key="italic"
-        class="activity-icon format-btn control-bordered"
+        class="activity-icon format-btn"
         :class="{ active: formats?.italic }"
         :disabled="!cursorActive"
         title="Italic (Cmd+I)"
@@ -46,10 +46,10 @@
         @click="$emit('toggleFormat', 'italic')"
       >
         <i>I</i>
-      </button>
-      <button
+      </ActionButton>
+      <ActionButton
         key="underline"
-        class="activity-icon format-btn control-bordered"
+        class="activity-icon format-btn"
         :class="{ active: formats?.underline }"
         :disabled="!cursorActive"
         title="Underline (Cmd+U)"
@@ -60,13 +60,14 @@
         @click="$emit('toggleFormat', 'underline')"
       >
         <u>U</u>
-      </button>
+      </ActionButton>
     </TransitionGroup>
   </div>
 </template>
 
 <script setup>
 import { computed, h, Transition, TransitionGroup } from 'vue'
+import ActionButton from './ActionButton.vue'
 import { isDrawerModeAllowedIn } from '../constants/drawerVisibility.js'
 
 const props = defineProps({

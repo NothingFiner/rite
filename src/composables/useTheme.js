@@ -129,7 +129,11 @@ export function useTheme(viewModeRef) {
   // stylesheet's first paint and the runtime values cannot drift (S-117).
   const chrome = (token) => (viewModeRef.value === 'editor' ? null : CHROME_PALETTE[token])
   const uiTextPrimary = computed(() => chrome('--text-primary') ?? currentTheme.value.text)
-  const uiTextSecondary = computed(() => chrome('--text-secondary') ?? currentTheme.value.text + '99')
+  // The CC rest alpha byte is the faintest one that clears the 3:1 mark floor
+  // over the theme bg in every shipped theme. mutedInk in paperPalette.js
+  // serves the 4.5 paper text floor, a different bar, so the mark here does
+  // not borrow it.
+  const uiTextSecondary = computed(() => chrome('--text-secondary') ?? currentTheme.value.text + 'CC')
   const uiAccent = computed(() => chrome('--accent') ?? currentTheme.value.accent)
   const uiAccentBg = computed(() => chrome('--accent-bg') ?? currentTheme.value.accentBg)
   const uiAccentHover = computed(() => chrome('--accent-hover') ?? currentTheme.value.accentHover)

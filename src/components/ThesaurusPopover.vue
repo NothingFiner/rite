@@ -26,7 +26,7 @@
             v-for="synonym in sense.synonyms"
             :key="synonym"
             type="button"
-            class="thesaurus-synonym"
+            class="thesaurus-synonym control-borderless"
             :aria-pressed="isMarked(senseIndex, synonym) ? 'true' : 'false'"
             @click="mark(senseIndex, synonym)"
           >
@@ -42,18 +42,19 @@
     <hr class="thesaurus-separator" />
 
     <div class="thesaurus-actions">
-      <button type="button" class="btn-ghost thesaurus-cancel" @click="emit('cancel')">
+      <button type="button" class="btn-ghost thesaurus-cancel control-borderless" @click="emit('cancel')">
         Cancel
       </button>
-      <button
+      <ActionButton
         v-if="hasSenseList"
         type="button"
         class="btn-primary thesaurus-ok"
+        primary
         :disabled="!marked"
         @click="applyMarked"
       >
         OK
-      </button>
+      </ActionButton>
     </div>
   </div>
 </template>
@@ -65,6 +66,7 @@ import {
   shapeReplacement,
   splitAffixes,
 } from '../composables/useThesaurus.js'
+import ActionButton from './ActionButton.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
