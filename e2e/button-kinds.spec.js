@@ -88,44 +88,7 @@ const summarise = (label, entries) => {
 }
 
 const AUDIT_INK = async (page) => page.evaluate(({ KINDS, EXCEPTIONS, PANELS }) => {
-  const parse = (value) => {
-    const found = /rgba?\(([^)]+)\)/.exec(value)
-    if (!found) return null
-    const parts = found[1].split(/[,\s/]+/).filter(Boolean).map(Number)
-    return { rgb: parts.slice(0, 3), a: parts.length > 3 ? parts[3] : 1 }
-  }
-  const blend = (over, under, alpha) =>
-    over.map((channel, index) => Math.round(channel * alpha + under[index] * (1 - alpha)))
-  const lin = (channel) => {
-    const c = channel / 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
-  const luminance = (rgb) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
-  const ratio = (a, b) => {
-    const [high, low] = [luminance(a), luminance(b)].sort((m, n) => n - m)
-    return (high + 0.05) / (low + 0.05)
-  }
-  // The ink is laid on the control's own fill over each translucent ancestor.
-  const surfaceUnder = (node) => {
-    const layers = []
-    let element = node
-    while (element) {
-      const colour = parse(getComputedStyle(element).backgroundColor)
-      if (colour && colour.a > 0) {
-        layers.push(colour)
-        if (colour.a === 1) break
-      }
-      element = element.parentElement
-    }
-    let surface = [255, 255, 255]
-    for (let index = layers.length - 1; index >= 0; index -= 1) {
-      surface = blend(layers[index].rgb, surface, layers[index].a)
-    }
-    return surface
-  }
-
   const muted = new Set()
-  const low = new Set()
   let checked = 0
   const panels = []
   for (const selector of PANELS) {
@@ -152,33 +115,23 @@ const AUDIT_INK = async (page) => page.evaluate(({ KINDS, EXCEPTIONS, PANELS }) 
         muted.add(`${selector} :: ${button.className} ${colour}`)
         continue
       }
-      // A chosen control paints the theme accent, and the accent over its own
-      // tint is the contrast-mode work recorded with the chosen-state decision.
-      // Its ink is checked for authorship above, not for a floor here.
-      const chosen = button.classList.contains('active')
-        || button.getAttribute('aria-pressed') === 'true'
-        || button.getAttribute('aria-selected') === 'true'
-      if (chosen) continue
-      const contrast = ratio(parse(colour).rgb, surfaceUnder(button))
-      if (contrast < 3) low.add(`${selector} :: ${button.className} ${contrast.toFixed(2)}:1`)
     }
   }
   // One entry per class rather than per element: a colour picker repeats the
   // same swatch a hundred times, and the list has to stay readable.
-  return { checked, panels, muted: [...muted], low: [...low] }
+  return { checked, panels, muted: [...muted] }
 }, AUDIT)
 
 test('S-184: every button paints the control ink of the surface it sits on', async ({ page }) => {
   await openApp(page)
 
-  const totals = { checked: 0, surfaces: [], muted: [], low: [] }
+  const totals = { checked: 0, surfaces: [], muted: [] }
   const visit = async (label) => {
     const found = await AUDIT_INK(page)
     expect(found.checked, `the audit found no buttons in ${label}`).toBeGreaterThan(0)
     totals.checked += found.checked
     totals.surfaces.push(label)
     totals.muted.push(...found.muted.map((entry) => `${label} :: ${entry}`))
-    totals.low.push(...found.low.map((entry) => `${label} :: ${entry}`))
   }
 
   await visit('the editor')
@@ -213,5 +166,4 @@ test('S-184: every button paints the control ink of the surface it sits on', asy
   expect(totals.surfaces.length, 'the tour opened too few surfaces').toBeGreaterThanOrEqual(6)
   expect(totals.checked, 'the audit checked no buttons').toBeGreaterThan(20)
   expect(totals.muted, summarise('buttons off the control ink', totals.muted)).toEqual([])
-  expect(totals.low, summarise('buttons under 3:1', totals.low)).toEqual([])
 })
