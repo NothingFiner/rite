@@ -78,6 +78,8 @@ test('S-180: every bordered control comes from the action button and keeps its b
 
   await page.locator('.view-tab').filter({ hasText: 'References' }).click()
   await expect(page.locator('.surface-tabs')).toBeVisible({ timeout: 5000 })
+  // The outline surface carries no add control, so the tour takes Characters.
+  await page.locator('.surface-tab').filter({ hasText: 'Characters' }).click()
   await expect(page.locator('.reference-add-option')).toBeVisible()
   await expectAllFromTheComponent(page, 'the references drawer')
 
