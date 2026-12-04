@@ -317,3 +317,94 @@ ink audit.
 - Chips, which are spans.
 - The look of the glass beyond the floors above.
 - The Stats view in History, the entry page padding and the contrast mode.
+
+## Revision 16 — one outline row, two lists
+
+### Context
+
+The app lists the manuscript's sections twice. `NavigationDrawer.vue` draws the
+Sections drawer, and `ReferencesNavDrawer.vue` draws the outline inside the
+References view. Both read `sectionDisplayTitle` from the same document, and
+both rows already carry `.control-row`, which revision 9 gave them so they
+could not drift apart in size. Everything else drifted.
+
+| | Sections drawer | References outline |
+|---|---|---|
+| row element | `<li>` wrapping `button.nav-row-control` | `button.notes-entry` |
+| chapter vs section | every row 600, no indent | chapter 600, section 400 and indented 18px |
+| current row | hover background, ink unchanged | accent wash, 2px inset accent bar, accent ink |
+| page number | yes | no |
+
+Revisions 9, 13 and 15 each fixed a class of drift by moving a rule into one
+place. This revision does the same for the row: one display component renders
+the row, and one mapping decides what a section's row looks like.
+
+### Decisions
+
+- **The row is a display component.** `OutlineRow.vue` is told what to paint
+  through `level`, `strong`, `current` and `page`. It holds no document
+  vocabulary: no chapter, no section, no outline. Any list in the app can use
+  it.
+- **The domain rule lives in one mapping.** A chapter maps to level 0 and
+  strong, a section to level 1 and not strong, and the two section-less notes
+  rows to level 0, not strong, no page. `noteEntries` and `tocItems` are the two
+  producers, and both take those fields from `outlineRowFields`.
+- **The callers own the extra content.** The type badge, the hidden marker and
+  the rename and delete buttons go through the row's trailing slot. The row
+  renders no trailing content of its own.
+- **Both lists show the page.** The References outline gains a page number, so
+  it needs `getPageForBlock` threaded from the shell into `ReferencesView`.
+  `noteEntries(doc, pageOf)` takes a reader from a section id to a page, and
+  answers null for the two rows with no section behind them.
+- **The References outline keeps its two section-less rows.** `Story overview`
+  and `Orphaned notes` have no section behind them, so they render level 0 with
+  no page. The Sections drawer lists sections, so it never has them.
+- **Existing hooks stay.** The protected tests address `.nav-row-control`,
+  `.notes-entry`, `.is-chapter`, `.is-section` and `.selected`, so the callers
+  keep passing those classes. The row's own `is-level-1`, `is-strong` and
+  `is-current` ride beside them, and the stylesheet paints from the row's
+  classes.
+
+### DOM contract
+
+| Hook | Meaning |
+|---|---|
+| `.outline-row` | the shared row, on a native `button` |
+| `.outline-row.is-level-1` | indented one step under its chapter |
+| `.outline-row.is-strong` | heavier title weight |
+| `.outline-row.is-current` | accent wash, left accent bar and accent ink |
+| `.outline-row-page` | the page number, absent when the row has none |
+| `[data-slot="trailing"]` | the caller's trailing content, after the title |
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-186 | unit | it should render every outline row through one shared display row component, used by both the Sections drawer and the References outline |
+| S-187 | unit | it should indent a row by its level alone, one step for level 1 and none for level 0 |
+| S-188 | unit | it should paint a strong row's title heavier than a plain row's title, and paint nothing else differently |
+| S-189 | unit | it should paint a current row with the accent wash, a left accent bar and the accent ink |
+| S-190 | unit | it should render a caller's trailing content after the title, and render no trailing content of its own |
+| S-191 | unit | it should show the page number it is given, and no page when it is given none |
+| S-192 | unit | it should give the same section the same level, weight and page in both lists, because both lists take them from one mapping |
+| S-193 | e2e | it should show a section identically in both lists, and list the story overview and the orphaned draft only in the References outline |
+
+### Traps
+
+1. **Do not move document vocabulary into the row.** A `kind` prop would make
+   the component a section list, and the next list to use it would lie.
+2. **Do not let the callers pass the weight and the indent.** That is the
+   arrangement that produced the drift, one level up.
+3. **Do not drop the callers' own classes.** The protected tests find rows by
+   `.nav-row-control`, `.notes-entry` and `.selected`.
+4. **Do not restyle the reference-entry rows.** Characters and Glossary rows are
+   a different list and stay as they are.
+5. **Do not give the row a page it was not handed.** A row with no section shows
+   no number, not a zero.
+
+### Out of scope
+
+- The Characters and Glossary rows.
+- The Notes page's own headers.
+- Drag-reorder, rename and the type and hidden toggles, which keep working as
+  they do now.
