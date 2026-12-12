@@ -355,7 +355,8 @@ the row, and one mapping decides what a section's row looks like.
 - **Both lists show the page.** The References outline gains a page number, so
   it needs `getPageForBlock` threaded from the shell into `ReferencesView`.
   `noteEntries(doc, pageOf)` takes a reader from a section id to a page, and
-  answers null for the two rows with no section behind them.
+  answers null for the two rows with no section behind them. A section's page
+  is the page of its title block, which is the index `getPageForBlock` takes.
 - **The References outline keeps its two section-less rows.** `Story overview`
   and `Orphaned notes` have no section behind them, so they render level 0 with
   no page. The Sections drawer lists sections, so it never has them.
