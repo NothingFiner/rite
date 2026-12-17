@@ -50,9 +50,10 @@ describe('OutlineRow', () => {
     expect(rowOf(withTrailing).text()).toContain('Chapter One')
     expect(withTrailing.find('.badge').exists()).toBe(true)
 
-    // The title comes before the trailing content in document order.
+    // The title comes before the badge in document order. The badge's class is
+    // the marker, because "Ch" is also the first two letters of the title.
     const html = withTrailing.html()
-    expect(html.indexOf('Chapter One')).toBeLessThan(html.indexOf('Ch'))
+    expect(html.indexOf('Chapter One')).toBeLessThan(html.indexOf('class="badge"'))
 
     const bare = mount(OutlineRow, { slots: { default: 'The Door' } })
     expect(rowOf(bare).text()).toBe('The Door')
