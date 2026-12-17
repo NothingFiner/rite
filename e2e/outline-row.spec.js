@@ -78,6 +78,13 @@ test('S-193: shows a section identically in both lists', async ({ page }) => {
   for (const id of ['c1', 's1', 'c2']) {
     expect(fromDrawer[id], `the Sections drawer has no row for ${id}`).toBeTruthy()
     expect(fromOutline[id], `the References outline has no row for ${id}`).toBeTruthy()
+    // Two missing titles or pages would compare equal to each other, so each
+    // side has to carry one before the two are compared.
+    expect(fromDrawer[id].title, `${id} has no title in the Sections drawer`).toBeTruthy()
+    expect(fromOutline[id].title, `${id} has no title in the References outline`).toBeTruthy()
+    expect(fromDrawer[id].page, `${id} has no page in the Sections drawer`).toBeTruthy()
+    expect(fromOutline[id].page, `${id} has no page in the References outline`).toBeTruthy()
+
     const drawn = { title: fromDrawer[id].title, page: fromDrawer[id].page }
     const outlined = { title: fromOutline[id].title, page: fromOutline[id].page }
     expect(outlined, `${id} is titled or paged differently in the two lists`).toEqual(drawn)

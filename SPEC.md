@@ -374,6 +374,7 @@ the row, and one mapping decides what a section's row looks like.
 | `.outline-row.is-level-1` | indented one step under its chapter |
 | `.outline-row.is-strong` | heavier title weight |
 | `.outline-row.is-current` | accent wash, left accent bar and accent ink |
+| `.outline-row-title` | the title slot, so a test can read the title alone |
 | `.outline-row-page` | the page number, absent when the row has none |
 | `[data-slot="trailing"]` | the caller's trailing content, after the title |
 
@@ -402,6 +403,10 @@ the row, and one mapping decides what a section's row looks like.
    a different list and stay as they are.
 5. **Do not give the row a page it was not handed.** A row with no section shows
    no number, not a zero.
+6. **Do not let the row inherit a weight.** The drawer's own `<li>` is 600, so
+   an indented section would inherit it. The row states its own weight.
+7. **Do not decorate the page.** The row prints the number alone, because both
+   lists are compared on that text.
 
 ### Out of scope
 
