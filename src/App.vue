@@ -125,6 +125,7 @@
           :selected-entry-id="referenceEntryId"
           :mentions="referenceMentions"
           :sections="referenceSections"
+          :page-of="navPageOf"
           :auto-name-edit="refNameAutoEdit"
           @jump="onReferencesJump"
           @save-definition="onReferenceDefinitionSave"
@@ -503,6 +504,14 @@ const fileName = computed(() => store.lastPath ? store.lastPath.split(/[\\/]/).p
 const anchorChipName = computed(() => {
   if (viewMode.value !== 'references') return ''
   return noteEntries(doc.value).find((entry) => entry.id === anchorEntryId.value)?.title ?? ''
+})
+
+// The References outline resolves a section's page here (revision 16): the
+// page of its title block, the same number the drawer's toc items carry. A
+// miss has no section and answers null.
+const navPageOf = computed(() => {
+  const pages = new Map(nav.tocItems.map((item) => [item.id, item.page]))
+  return (sectionId) => pages.get(sectionId) ?? null
 })
 
 

@@ -11,6 +11,7 @@
         :surface="surface"
         :references="references"
         :selected-entry-id="selectedEntryId"
+        :page-of="pageOf"
         @select="emit('select', $event)"
         @update:surface="emit('update:surface', $event)"
         @add-entry="emit('add-entry', $event)"
@@ -89,6 +90,9 @@ const props = defineProps({
   references: { type: Object, default: () => ({ entries: [] }) },
   // The selected reference entry, owned by the shell the way entryId is.
   selectedEntryId: { type: String, default: '' },
+  // Passed to ReferencesNavDrawer.vue so the outline prints the pages the
+  // Sections drawer already shows. The reader's contract is defined there.
+  pageOf: { type: Function, default: null },
   // The manuscript sections, forwarded so the entry page's appears-in
   // picker keeps the whole list. The shell derives them from the doc.
   sections: { type: Array, default: () => [] },

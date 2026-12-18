@@ -1,13 +1,16 @@
 import { ref, computed, nextTick } from 'vue'
 import { useDocumentStore } from '../stores/document.js'
 import { flattenSections } from './useSectionBlocks.js'
+import { outlineRowFields } from './outlineRowFields.js'
 import { sectionDisplayTitle } from './useSectionFormat.js'
 
 // Builds the flat navigation outline. With headings retired, the outline is
-// one row per Section — no Part/Chapter grouping, no levels. Each row carries
-// its stable section id, section type, the render-derived chapter index (for
-// Chapter-type sections only), a display title, and its starting page. Chapter
-// numbers are derived (position among Chapter-type sections), never stored.
+// one row per Section with no Part/Chapter grouping. Each row carries its
+// stable section id, section type, the render-derived chapter index (for
+// Chapter-type sections only), a display title, and its starting page. The
+// level and weight come from outlineRowFields.js, and the page keeps coming
+// from the shared pagination by block index.
+// Chapter numbers are derived (position among Chapter-type sections), never stored.
 //
 // `pagination` is the SINGLE shared `usePagination` instance owned by App.vue
 // (roadmap 2.5): previously this composable spun up its OWN instance with its
@@ -34,6 +37,7 @@ export function useNavigation(docRef, editorRef, pagination = { getPageForBlock:
         hidden: blocks[i].hidden,
         chapterIndex: blocks[i].chapterIndex,
         displayTitle: sectionDisplayTitle(blocks[i], blocks[i].chapterIndex),
+        ...outlineRowFields(blocks[i].sectionType),
         page: getPageForBlock(i),
       })
     }

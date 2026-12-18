@@ -29,23 +29,26 @@
       <!-- The hidden list holds no tab stop. While a reference surface is
            active every notes row carries -1. The roving rule in
            rowTabindex runs only while this list is visible. -->
-      <button
+      <OutlineRow
         v-for="item in drawerItems"
         :key="item.entry.id"
-        type="button"
-        class="notes-entry control-row"
+        class="notes-entry"
         :class="{
           'is-chapter': item.entry.kind === 'chapter',
           'is-section': item.entry.kind === 'section',
           'notes-orphans': item.entry.kind === 'orphaned',
           selected: item.entry.id === selectedId,
         }"
-        :aria-current="item.entry.id === selectedId ? 'true' : undefined"
+        :level="item.entry.level"
+        :strong="item.entry.strong"
+        :page="item.entry.page"
+        :current="isNotesCurrent(item.entry)"
+        :aria-current="isNotesCurrent(item.entry) ? 'true' : undefined"
         :data-entry-id="item.entry.id"
         :tabindex="isReferenceSurface ? -1 : rowTabindex(item.entry.id, notesCurrentId, drawerItems[0]?.entry.id)"
         @keydown="onRowKeydown($event, 'select', item.entry.id)"
         @click="selectEntry(item.entry.id)"
-      >{{ item.label }}</button>
+      >{{ item.label }}</OutlineRow>
     </div>
     <!-- Reference rows come from the references record alone, so an empty
          manuscript does not hide them. The row and naming rules live in
@@ -94,6 +97,7 @@ import { computed } from 'vue'
 import { noteEntries } from '../composables/useNotes.js'
 import { entriesForSurface, entryDisplayName } from '../composables/useReferences.js'
 import ActionButton from './ActionButton.vue'
+import OutlineRow from './OutlineRow.vue'
 
 // The rows paint with the chrome palette, except the selected one: the theme
 // accent stays its colour (S-022's e2e pins it), and a saturated accent reads on
@@ -111,6 +115,9 @@ const props = defineProps({
   references: { type: Object, default: () => ({ entries: [] }) },
   // The selected reference entry on the non-outline surfaces.
   selectedEntryId: { type: String, default: '' },
+  // Resolves a section id to the page its title block starts on (revision 16).
+  // The outlined rows print that number. The two section-less rows print none.
+  pageOf: { type: Function, default: null },
 })
 
 const emit = defineEmits([
@@ -137,7 +144,7 @@ const isEmptyDocument = computed(() => {
 // case, so the drawer overrides that one label and forwards the rest.
 const drawerItems = computed(() => {
   if (isEmptyDocument.value) return []
-  return noteEntries(props.store?.doc).map((entry) => ({
+  return noteEntries(props.store?.doc, props.pageOf).map((entry) => ({
     entry,
     label: entry.kind === 'overview' ? 'Story overview' : entry.title,
   }))
@@ -169,6 +176,12 @@ const referenceCurrentId = computed(() =>
     ? props.selectedEntryId
     : null
 )
+
+// Current marks section-backed rows only: the overview and the orphaned draft
+// have no section. A selected overview must not read as the list's current row.
+function isNotesCurrent(entry) {
+  return entry.sectionId != null && entry.id === notesCurrentId.value
+}
 
 function rowTabindex(rowId, currentId, fallbackId) {
   return rowId === (currentId ?? fallbackId) ? 0 : -1
@@ -289,9 +302,11 @@ function onRowKeydown(e, emitName, rowId) {
   background: var(--note-hover-bg, transparent);
 }
 
-/* The panel sits on the paper surface. Its text follows the theme so the
-   rows stay legible. */
-.notes-entry.selected,
+/* The panel sits on the paper surface, and its text follows the theme so the
+   rows stay legible. The shared row's is-current paint comes from
+   OutlineRow.vue, and this rule outranks it, so a selected section row keeps
+   the theme ink e2e/notes-view.spec.js pins. */
+.notes-list .notes-entry.selected,
 .reference-entry.selected {
   background: var(--note-accent-bg, transparent);
   box-shadow: inset 2px 0 0 var(--note-accent, currentColor);
@@ -300,12 +315,6 @@ function onRowKeydown(e, emitName, rowId) {
 
 .notes-entry.is-chapter {
   font-weight: 600;
-}
-
-/* A section row indents 18px under its chapter. That matches the mock-up's
-   row indent, past the 8px base gutter. */
-.notes-entry.is-section {
-  padding-left: 18px;
 }
 
 
