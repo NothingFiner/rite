@@ -10,6 +10,7 @@
 // (S-026).
 
 import { sectionDisplayTitle, sectionName } from './useSectionFormat.js'
+import { outlineRowFields } from './outlineRowFields.js'
 
 export function emptyNotes() {
   return { overview: '', sections: {}, orphaned: '' }
@@ -45,18 +46,24 @@ function sectionsWithChapterIndex(sections) {
 //
 // `name` is the writer's typed name from `sectionName`, which the note header
 // shows. `title` keeps the display form the paragraph above states.
-export function noteEntries(doc) {
+//
+// `pageOf` optionally resolves a section id to the page its row shows. Every
+// miss and every call without `pageOf` leaves `page` at null. The level and
+// weight come from outlineRowFields.js.
+export function noteEntries(doc, pageOf) {
   const sections = Array.isArray(doc?.sections) ? doc.sections : []
   return [
-    { id: 'overview', kind: 'overview', title: 'Story Overview' },
+    { id: 'overview', kind: 'overview', title: 'Story Overview', ...outlineRowFields() },
     ...sectionsWithChapterIndex(sections).map(({ section, chapterIndex }) => ({
       id: section.id,
       kind: section.sectionType === 'chapter' ? 'chapter' : 'section',
       title: sectionDisplayTitle(section, chapterIndex),
       name: sectionName(section, chapterIndex),
       sectionId: section.id,
+      ...outlineRowFields(section.sectionType),
+      page: pageOf?.(section.id) ?? null,
     })),
-    { id: 'orphaned', kind: 'orphaned', title: 'Orphaned notes' },
+    { id: 'orphaned', kind: 'orphaned', title: 'Orphaned notes', ...outlineRowFields() },
   ]
 }
 

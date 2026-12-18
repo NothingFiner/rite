@@ -42,19 +42,24 @@
                  onRowKeydown. Enter matches the pointer-click path, emitting
                  select and scrollTo. Space selects without the row-click
                  scroll. -->
-            <!-- aria-current (S-002): only the active section is the current item — SPEC decision 7. -->
-            <button
+            <!-- aria-current (S-002): only the active section is the current item (SPEC decision 7).
+                 The row paints through OutlineRow.vue (revision 16): level, strong, page and
+                 current come off the toc item, so the drawer and the outline agree. -->
+            <OutlineRow
               v-else
-              class="nav-row-control control-row"
-              type="button"
+              class="nav-row-control"
               :aria-label="item.displayTitle"
               :tabindex="rowTabindex(item)"
               :aria-current="props.activeId === item.id ? 'true' : undefined"
               :data-nav-id="item.id"
+              :level="item.level"
+              :strong="item.strong"
+              :page="item.page"
+              :current="item.id === props.activeId"
               @keydown="onRowKeydown($event, item)"
             >
-              <span class="nav-title">{{ item.displayTitle }}</span>
-            </button>
+              {{ item.displayTitle }}
+            </OutlineRow>
             <!-- Rename/delete sit AFTER the row control, not inside it: a
                  button inside a button is invalid HTML and Enter would fire
                  both (SPEC decision 5). @click.stop keeps them from also
@@ -90,7 +95,6 @@
                 ? 'Hidden: no heading in the manuscript or its TOC (body still renders, own page). Click to show the heading.'
                 : 'Shown. Click to hide this heading from the manuscript and its TOC.'"
             ><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z"/><circle cx="8" cy="8" r="2.2" class="nav-hidden-pupil" fill="var(--input-bg)"/></svg></ActionButton>
-            <span class="nav-page">p. {{ item.page }}</span>
           </li>
         </ul>
         <div v-if="sections.length === 0" class="drawer-empty">
@@ -120,6 +124,7 @@
 <script setup>
 import { ref, computed, nextTick, watch, onBeforeUnmount } from 'vue'
 import FormField from './FormField.vue'
+import OutlineRow from './OutlineRow.vue'
 import { dropHalf, toAfterIdFor, reorderedIds } from '../composables/useOutlineDrag.js'
 import ActionButton from './ActionButton.vue'
 
@@ -568,9 +573,9 @@ watch(sections, () => {
 }
 
 /* The row box sits on the .nav-row-control button (the shared .control-row
-   box, S-159). The li keeps only the right gutter so the badges and the page
-   count hold their 8px inset. The hover and active background paints across
-   the whole li, gutter included. */
+   box, S-159). The li keeps only the right gutter so the badges hold their
+   8px inset. The hover and active background paints across the whole li,
+   gutter included. */
 .nav-section {
   display: flex;
   justify-content: space-between;
@@ -579,7 +584,6 @@ watch(sections, () => {
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 13px;
-  font-weight: 600;
   color: var(--text-primary);
   transition: background 0.15s;
   margin-bottom: 2px;
@@ -595,9 +599,15 @@ watch(sections, () => {
   -webkit-user-select: text;
 }
 
-.nav-section:hover,
-.nav-section.active {
+.nav-section:hover {
   background: var(--hover-bg);
+}
+
+/* The chosen row's wash belongs to the whole row (revision 16). The row
+   button cannot reach the toggles beside it, so the list paints the fill and
+   OutlineRow.vue paints the bar and the ink. */
+.nav-section.active {
+  background: var(--control-active-bg);
 }
 
 /* Source row while its drag is in flight. */
@@ -616,13 +626,11 @@ watch(sections, () => {
   box-shadow: inset 0 -2px 0 0 var(--accent);
 }
 
-/* The row control (S-001): a native button element is the keyboard contract. The
-   default button chrome is reset, and the title span's flex slot moves up
-   onto the button. The row box comes from the global .control-row rule in
-   src/style.css, which gives this row the notes and reference rows' geometry
-   (S-159). A padding declared here would override that shared box. The
-   .nav-title ellipsis applies inside it. The row's user-select: none holds
-   through the button, which inherits from the row. */
+/* The row control (S-001): the chrome resets the default button look. The
+   native button itself comes from OutlineRow.vue, and the row box comes from
+   the global .control-row rule in src/style.css, which gives this row the
+   notes and reference rows' geometry (S-159). A padding declared here would
+   override that shared box. */
 .nav-row-control {
   background: none;
   border: none;
@@ -636,7 +644,10 @@ watch(sections, () => {
   cursor: pointer;
 }
 
-.nav-title {
+/* The title span is OutlineRow's (.outline-row-title). It takes the title's
+   old flex slot: a long title clips inside its own box instead of pushing
+   the badges and the page off the row. */
+.nav-row-control :deep(.outline-row-title) {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -644,13 +655,6 @@ watch(sections, () => {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.nav-page {
-  font-size: 11px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  margin-left: 8px;
 }
 
 /* Chapter/Section type toggle badge. */
@@ -687,7 +691,7 @@ watch(sections, () => {
 }
 
 /* The hidden row's title reads dimmed, matching the editor marker heading. */
-.nav-section.section-hidden .nav-title {
+.nav-section.section-hidden :deep(.outline-row-title) {
   opacity: 0.5;
 }
 

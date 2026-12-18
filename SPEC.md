@@ -349,9 +349,11 @@ the row, and one mapping decides what a section's row looks like.
   strong, a section to level 1 and not strong, and the two section-less notes
   rows to level 0, not strong, no page. `noteEntries` and `tocItems` are the two
   producers, and both take those fields from `outlineRowFields`.
-- **The callers own the extra content.** The type badge, the hidden marker and
-  the rename and delete buttons go through the row's trailing slot. The row
-  renders no trailing content of its own.
+- **The callers own the extra content.** The row's trailing slot takes what a
+  caller wants after the title, and the row renders none of its own. The
+  Sections drawer's type, hidden, rename and delete controls are buttons, and a
+  button inside the row's button is invalid, so they stay beside the row inside
+  its list item. The list paints the chosen row's fill across that whole item.
 - **Both lists show the page.** The References outline gains a page number, so
   it needs `getPageForBlock` threaded from the shell into `ReferencesView`.
   `noteEntries(doc, pageOf)` takes a reader from a section id to a page, and
@@ -407,6 +409,8 @@ the row, and one mapping decides what a section's row looks like.
    an indented section would inherit it. The row states its own weight.
 7. **Do not decorate the page.** The row prints the number alone, because both
    lists are compared on that text.
+8. **Do not put a button in the trailing slot.** The row is a button, and a
+   nested button is invalid. Interactive controls sit beside it.
 
 ### Out of scope
 
