@@ -1,5 +1,8 @@
 // What a themed page hands a control (SPEC.md S-120 and S-133).
 //
+// S-120 changed in revision 17: a chosen control's label is the page ink, not
+// the accent. The accent is still published, as the wash and the border.
+//
 // The rules in style.css read nothing but --control-* and --chip-*. A themed
 // page publishes that set itself. This file checks the publication: every name
 // arrives, in the theme's colours, with ink strong enough to read.
@@ -33,9 +36,9 @@ describe('paperPalette control tokens', () => {
         expect(palette[token], `${theme.name} ${token}`).toBeTruthy()
       }
 
-      // The accent decides what a chosen control looks like, and the paper
-      // decides what its label looks like on an accent fill.
-      expect(palette['--control-text-active'], theme.name).toBe(theme.accent)
+      // Revision 17. The accent stays in the wash, and the label of a chosen
+      // control takes the page ink. The paper decides what its label looks like.
+      expect(palette['--control-text-active'], theme.name).toBe(theme.text)
       expect(palette['--control-active-border'], theme.name).toBe(theme.accent)
       expect(palette['--control-on-primary'], theme.name).toBe(theme.bg)
       expect(palette['--control-text-hover'], theme.name).toBe(theme.text)

@@ -288,7 +288,9 @@ test('S-022: paints the notes view and its rendered notes with the active theme'
 
   await expect(page.locator('.notes-view')).toHaveCSS('background-color', 'rgb(71, 88, 65)')
   await expect(page.locator('.note-rendered')).toHaveCSS('color', 'rgb(255, 226, 214)')
-  await expect(page.locator('.notes-entry.selected')).toHaveCSS('color', 'rgb(201, 169, 110)')
+  // Revision 17. A chosen row takes the theme's ink (Forest #FFE2D6), not its
+  // accent, and the accent stays in the wash behind it.
+  await expect(page.locator('.notes-entry.selected')).toHaveCSS('color', 'rgb(255, 226, 214)')
 })
 
 test('S-026: undo and redo the note draft without moving the manuscript history', async ({ page }) => {
