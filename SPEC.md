@@ -418,3 +418,108 @@ the row, and one mapping decides what a section's row looks like.
 - The Notes page's own headers.
 - Drag-reorder, rename and the type and hidden toggles, which keep working as
   they do now.
+
+---
+
+## Revision 17 — the chosen state is a bar, not a colour
+
+### Why this exists
+
+Revision 15 recorded the chosen state as a known miss and deferred it: the
+accent ink over the accent tint clears 4.5:1 in one theme of ten, and misses
+even 3:1 in five. Sky, the worst, paints gold on gold at 2.05:1.
+
+The decision this revision records is **not a floor**. A reader may prefer a
+soft surface. The palette is the writer's to choose, and a lighter chosen state
+is a preference, not a defect. What the app owes is a chosen state a reader can
+find. So the accent tint stays as the cue, the label becomes the ink every other
+row already uses, and a 2px left bar carries the signal.
+
+### What the tokens do today
+
+| | chrome (`style.css`) | paper (`paperPalette.js`) | paints |
+|---|---|---|---|
+| `--control-text-active` | `var(--accent)` | `theme.accent` | the label of a chosen control |
+| `--control-active-bg` | `var(--accent-bg)`, accent at 25% | accent at 25% | the wash under it |
+| the left bar | `var(--accent)` in `OutlineRow.vue` | `--note-accent` in `ReferencesNavDrawer.vue` | the chosen row's mark |
+
+Measured over its own wash, the chosen ink runs 2.05:1 (Sky) to 6.01:1
+(Midnight) across the ten presets. After this revision it runs 3.28:1 (Cream) to
+7.45:1 (Mauve).
+
+| | Mist | Sepia | Forest | Sky | Cream | Midnight | Olive | Charcoal | Sage | Mauve |
+|---|---|---|---|---|---|---|---|---|---|---|
+| chosen ink now | 2.29 | 2.56 | 2.44 | 2.05 | 3.41 | 6.01 | 3.81 | 3.21 | 3.28 | 2.97 |
+| chosen ink after | 4.05 | 4.09 | 4.46 | 6.75 | 3.28 | 5.88 | 4.82 | 5.77 | 5.74 | 7.45 |
+| bar after, over the paper | 5.20 | 5.39 | 6.24 | 8.35 | 4.50 | 8.75 | 7.84 | 8.75 | 8.09 | 10.06 |
+
+### Decisions
+
+1. **The chosen ink is the text ink.** `--control-text-active` resolves to
+   `--text-primary` on the chrome and to `theme.text` on the paper. It is not
+   the accent.
+2. **The wash stays as it is.** `--control-active-bg` does not move: the accent
+   at 25%. Softening or deepening it is not part of this change.
+3. **The bar carries the signal, in that ink.** `OutlineRow`'s inset bar paints
+   `--control-text-active`, so the mark clears 3:1 over the wash in every theme
+   by construction.
+4. **One owner for the chosen paint.** The scoped
+   `.notes-list .notes-entry.selected` rule in `ReferencesNavDrawer.vue` is
+   deleted, so `OutlineRow` is the only thing that paints a chosen outline row.
+5. **No floor is promised for the chosen ink.** Cream stays at 3.28:1 over its
+   own wash, below the 4.5 text floor, and that is accepted rather than fixed.
+   The palette is the writer's, and a softer chosen surface is a preference.
+6. **`--control-active-border` does not move.** It still borders a chosen
+   bordered control and the LLM tabs, and the filled primary button reads it. An
+   accent border is a different question from an accent label.
+
+### Amended sentences
+
+These sentences were approved in earlier revisions and now say something else.
+Their tests keep their IDs and change with them.
+
+| ID | Was | Is |
+|---|---|---|
+| S-120 | published `--control-text-active` as the theme's accent | as the theme's text ink |
+| S-130 | painted only the chosen segment in the accent | in the theme's ink, over the accent wash |
+| S-022 | painted a selected note in Forest's accent | in Forest's text ink |
+| S-189 | the accent wash, a left accent bar and the accent ink | the accent wash, a left bar and the ink of an ordinary row |
+
+### Sentences
+
+| ID | Layer | Sentence |
+|---|---|---|
+| S-194 | unit | it should give a chosen control the page's text ink, and that ink should clear 3:1 over its own wash, in every theme |
+| S-195 | e2e | it should keep the accent wash on a chosen row and paint its title in the ink of the row beside it, in both lists |
+| S-196 | e2e | it should draw the chosen row's 2px left bar in that ink, so the bar clears 3:1 over the row's own wash, in both lists |
+
+The two e2e sentences read hooks revision 16 already publishes: `.is-current`,
+`.outline-row-title` and the inset bar. This revision adds no selector.
+
+### Traps
+
+1. **Delete the References rule; do not override it.**
+   `.notes-list .notes-entry.selected` compiles to the same specificity as
+   `.outline-row.is-current`, so which one wins is a matter of bundle order.
+2. **Do not darken the wash.** The light tint is the decision, not the defect. A
+   darker wash buys the ink contrast this revision declined.
+3. **Do not take the chosen ink from a muted token.** `--text-secondary` and
+   `--note-text-muted` are the ink of a passive label.
+4. **Change both surfaces or neither.** `style.css` and `paperPalette.js`
+   publish the same token name for the chrome and the paper, and changing one
+   leaves the other surface accent coloured.
+5. **Do not touch `--accent` or `--note-accent`.** The wash, the focus ring and
+   the drag insertion line still read them.
+6. **Do not restyle the drag previews.** `.nav-section.drop-above` and
+   `.drop-below` are a drop target, not a chosen state.
+7. **Keep the reference entries out of it.** `.reference-entry.selected` paints
+   the Characters and Glossary lists and stays as it is.
+
+### Out of scope
+
+- The filled primary button, whose `--control-on-primary` ink misses 4.5:1 on
+  four themes. That is its own revision.
+- `--control-active-border`, and the chosen segmented segment, which draws no
+  border at all.
+- A user-facing contrast setting. This revision changes what the app paints, not
+  what the writer can choose.

@@ -100,7 +100,7 @@ function ringOf(shadow) {
   return { colour, spread: lengths[3] ?? 0 }
 }
 
-test('S-130: paints only the chosen segment in the accent', async ({ page }) => {
+test('S-130: paints only the chosen segment in the theme ink over the accent wash', async ({ page }) => {
   await openApp(page)
 
   const segmentPaint = (selector) =>
@@ -113,29 +113,31 @@ test('S-130: paints only the chosen segment in the accent', async ({ page }) => 
         const style = getComputedStyle(node)
         return { color: style.color, background: style.backgroundColor }
       }
-      // The accent the surface publishes, so the assertion follows the theme
-      // instead of pinning one preset's value.
+      // The chosen ink the surface publishes, so the assertion follows the
+      // theme instead of pinning one preset's value.
       const host = active.closest('.references-view') || active.closest('.app-container')
       return {
         active: read(active),
         resting: read(resting),
-        accent: getComputedStyle(host).getPropertyValue('--control-text-active').trim(),
+        chosenInk: getComputedStyle(host).getPropertyValue('--control-text-active').trim(),
       }
     }, selector)
 
   const toolbar = await segmentPaint('.view-tabs .view-tab')
-  expect(toolbar.active.color).toBe(toRgb(toolbar.accent))
+  expect(toolbar.active.color).toBe(toRgb(toolbar.chosenInk))
   expect(toolbar.active.background).not.toBe(toolbar.resting.background)
-  expect(toolbar.resting.color).not.toBe(toolbar.active.color)
+  // Revision 17. The wash is what tells the chosen segment apart, so its label
+  // has to stay the label beside it rather than drifting to the accent.
+  expect(toolbar.resting.color).toBe(toolbar.active.color)
 
   await page.locator('.view-tab').filter({ hasText: 'References' }).click()
   await expect(page.locator('.surface-tabs')).toBeVisible({ timeout: 5000 })
 
-  // The panel is on the paper, so the chosen surface takes the theme's accent
-  // (Mist #B5651D), never the chrome's blue.
+  // The panel is on the paper, so the chosen surface takes the paper's ink
+  // (Mist #515359), never the accent and never the chrome's blue.
   const surfaces = await segmentPaint('.surface-tabs .surface-tab')
-  expect(surfaces.active.color).toBe('rgb(181, 101, 29)')
-  expect(toRgb(surfaces.accent)).toBe('rgb(181, 101, 29)')
+  expect(surfaces.active.color).toBe('rgb(81, 83, 89)')
+  expect(toRgb(surfaces.chosenInk)).toBe('rgb(81, 83, 89)')
   expect(surfaces.active.background).not.toBe(surfaces.resting.background)
 })
 
@@ -328,15 +330,16 @@ test('S-137: keeps a chosen control’s ink when the pointer is over it', async 
   const colourOf = (selector) =>
     page.evaluate((chosen) => getComputedStyle(document.querySelector(chosen)).color, selector)
 
-  // A chosen control is marked by the accent. The app settles into the editor
-  // view after mount, so the chosen paint is polled rather than sampled once.
-  const accent = await page.evaluate(() =>
-    getComputedStyle(document.querySelector('.app-container'))
-      .getPropertyValue('--control-text-active')
-      .trim(),
-  )
+  // Revision 17. A chosen control carries the chosen ink, which is the page
+  // ink. The app settles into the editor view after mount, so the paint is
+  // polled rather than sampled once.
+  const published = (token) =>
+    page.evaluate((name) =>
+      getComputedStyle(document.querySelector('.app-container')).getPropertyValue(name).trim(),
+    token)
+  const chosenInk = await published('--control-text-active')
   const activeTab = '.view-tabs .view-tab.active'
-  await expect.poll(() => colourOf(activeTab), { timeout: 3000 }).toBe(toRgb(accent))
+  await expect.poll(() => colourOf(activeTab), { timeout: 3000 }).toBe(toRgb(chosenInk))
   const resting = await colourOf(activeTab)
 
   // A pointer must not turn a chosen control back into plain text, or it reads
@@ -348,8 +351,10 @@ test('S-137: keeps a chosen control’s ink when the pointer is over it', async 
   await page.locator('button[title="Sections"]').click()
   await expect(page.locator('.drawer.left.open')).toBeVisible({ timeout: 5000 })
 
+  // The rail item is painted from the same chosen ink, and the pointer must
+  // leave it alone there too.
   const activeRail = '.activity-icons .activity-icon.active'
-  await expect.poll(() => colourOf(activeRail), { timeout: 3000 }).toBe(toRgb(accent))
+  await expect.poll(() => colourOf(activeRail), { timeout: 3000 }).toBe(toRgb(chosenInk))
   const railResting = await colourOf(activeRail)
   await page.locator(activeRail).hover()
   await expect.poll(() => colourOf(activeRail), { timeout: 3000 }).toBe(railResting)
