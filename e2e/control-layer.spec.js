@@ -5,10 +5,10 @@ import { contrastRatio, TEXT_CONTRAST_FLOOR } from '../src/composables/paperPale
 
 // The control layer in a real browser (SPEC.md revision 9, S-129 … S-131).
 //
-// The unit layer can only see which class a component publishes. These three
-// ask the questions jsdom cannot answer: how tall and how joined a control is,
-// and what colour it actually resolves to. The colour question matters here
-// because the reference panel lives on the writer's paper, not the chrome.
+// The unit layer can only see which class a component publishes. These tests
+// ask what jsdom cannot answer: how tall and how joined a control is, and what
+// colour it resolves to. The colour question belongs here because the
+// reference panel lives on the writer's paper, not on the chrome.
 
 const seededDoc = {
   title: 'Control Novel',

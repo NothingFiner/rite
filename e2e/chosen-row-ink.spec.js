@@ -1,11 +1,13 @@
-// SPEC.md revision 17, S-195 and S-196. The chosen state used to paint the
-// accent on a wash of the same accent. The wash stays, and the label and the
-// left bar take the ink the other rows already use. Both lists paint a chosen
-// row the same way, so each test reads the drawer and the outline.
+// The chosen row's ink and left bar in a real browser (SPEC.md revision 17,
+// S-195 and S-196). Both lists paint a chosen row through one component, so
+// each test reads the Sections drawer and the References outline. The unit
+// layer pins the tokens across ten themes. This file proves the rendered row
+// takes them.
 
 import { test, expect } from '@playwright/test'
 import { installTauriIpc } from './helpers/tauri-ipc.js'
 import { paragraph, section } from './helpers/fixtures.js'
+import { contrastRatio } from '../src/composables/paperPalette.js'
 
 /// The floor for a non-text mark, which is what a left bar is.
 const MARK_FLOOR = 3
@@ -99,35 +101,6 @@ async function readRows(page, selector) {
   }, selector)
 }
 
-const parseColour = (value) => {
-  const text = String(value).trim()
-  const rgba = text.match(/^rgba?\(([^)]+)\)$/)
-  if (!rgba) return null
-  const parts = rgba[1].split(/[,\s/]+/).filter(Boolean).map(Number)
-  return { rgb: parts.slice(0, 3), alpha: parts.length > 3 ? parts[3] : 1 }
-}
-
-const luminance = ({ rgb }) => {
-  const channel = (value) => {
-    const scaled = value / 255
-    return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
-}
-
-/// A translucent bar is composited onto the row first, because that is the pair
-/// the writer's eye receives.
-const contrast = (foreground, background) => {
-  const over = parseColour(foreground)
-  const under = parseColour(background)
-  if (!over || !under) return null
-  const flat = over.alpha < 1
-    ? { rgb: over.rgb.map((c, i) => Math.round(c * over.alpha + under.rgb[i] * (1 - over.alpha))) }
-    : over
-  const [lighter, darker] = [luminance(flat), luminance(under)].sort((a, b) => b - a)
-  return (lighter + 0.05) / (darker + 0.05)
-}
-
 const barColour = (shadow) => String(shadow).match(/rgba?\([^)]+\)/)?.[0] ?? null
 
 const rowFor = (rows, id, label) => {
@@ -149,8 +122,8 @@ test('S-195: keeps the accent wash and paints the chosen row in the ink beside i
     expect(chosen.current, `${label} does not mark the chosen row`).toBe(true)
     expect(beside.current, `${label} marks an unchosen row`).toBe(false)
 
-    // The wash stays: it is the accent's cue, and it is what tells the chosen
-    // row apart now that the ink no longer does.
+    // The wash is the accent's cue and the only thing telling a chosen row
+    // apart, because the ink matches the row beside it.
     expect(chosen.background, `${label} paints no wash on the chosen row`)
       .not.toBe(beside.background)
     expect(chosen.background, `${label} leaves the chosen row unpainted`)
@@ -172,7 +145,7 @@ test('S-196: draws the chosen row’s 2px left bar in that ink, over its own was
     const bar = barColour(chosen.bar)
     expect(bar, `${label} draws a bar with no colour`).toBeTruthy()
 
-    const ratio = contrast(bar, chosen.surface)
+    const ratio = contrastRatio(bar, chosen.surface)
     expect(Number.isFinite(ratio), `${label} bar ${bar} over ${chosen.surface}`).toBe(true)
     expect(ratio, `${label} bar at ${ratio.toFixed(2)}:1 over its wash`)
       .toBeGreaterThanOrEqual(MARK_FLOOR)

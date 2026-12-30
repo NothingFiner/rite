@@ -75,3 +75,12 @@ word list, not a glossary.
    needs a new word adds it here first, in the same PR.
 5. **Do not rename shipped history.** `SPEC-5.17-notes.md` says "recap" because
    that is what was approved and built; the vocabulary applies to new work.
+
+## Spelling
+
+Write **colour** in prose, comments and identifiers. `useTheme.js` says
+`isColour` and the palette tests follow it, so this section records a practice
+that already holds rather than starting one.
+
+The CSS property stays `color`, which is the language's spelling and not a
+choice. A property name in a stylesheet is not prose.

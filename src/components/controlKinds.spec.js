@@ -4,7 +4,7 @@
 // jsdom does not resolve a scoped <style> block, so the observable here is the
 // class a component puts on the element. That is the contract: the class picks
 // the kind, and the kind's colour comes from the tokens the surface publishes.
-// The computed-colour half of the story is e2e/control-kinds.spec.js.
+// The computed-colour half of the story is e2e/control-layer.spec.js.
 
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'

@@ -1,16 +1,15 @@
 // The label of a chosen control (SPEC.md revision 17, S-194).
 //
-// The chosen state used to paint the accent on a wash of the same accent, which
-// is 2.05:1 on Sky and under 3:1 in five themes. The decision is not a text
-// floor: the wash stays light and the label takes the ink every other control
-// already uses. This file checks the published pair, because both the ink and
-// the wash come from the page's palette rather than from a stylesheet constant.
+// Both the ink and the wash come from the page's palette, not from a stylesheet
+// constant, so the pair is checked for every theme here. The wash stays light
+// and the label takes the ink every other control uses. A chosen control
+// promises no text floor, so this test measures the mark floor.
 
 import { describe, expect, it } from 'vitest'
 import { THEMES } from '../constants/themes.js'
 import { contrastRatio, paperPalette } from './paperPalette.js'
 
-/// The floor for a non-text mark, which is what the chosen state has to carry.
+/// 3:1, the accessibility floor for a graphical mark rather than for text.
 const MARK_FLOOR = 3
 
 const parse = (value) => {
@@ -54,8 +53,8 @@ describe('the ink of a chosen control', () => {
       const ratio = contrastRatio(chosenInk, washOverPaper(palette, theme))
       if (ratio < MARK_FLOOR) failures.push(`${theme.name} chosen ink at ${ratio.toFixed(2)}:1`)
 
-      // The wash has to be a wash of the theme's own accent, or the chosen state
-      // stops being the accent's cue and this test measures the wrong surface.
+      // The wash is the theme's own accent at partial alpha. A flat or foreign
+      // fill would measure a surface this test does not describe.
       const wash = parse(palette['--control-active-bg'])
       expect(wash, `${theme.name} publishes no wash`).not.toBeNull()
       expect(wash.alpha, `${theme.name} paints a flat accent instead of a wash`).toBeLessThan(1)
