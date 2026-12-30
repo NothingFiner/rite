@@ -154,7 +154,8 @@ export function paperPalette(theme) {
   // the writer chose, and the chip name stays faint two lines down.
   styles['--control-text'] = theme.text
   styles['--control-text-hover'] = theme.text
-  styles['--control-text-active'] = theme.accent
+  // SPEC.md revision 17: a chosen control keeps the accent wash, so its label takes the ink.
+  styles['--control-text-active'] = theme.text
   styles['--control-border-hover'] = theme.accent
   styles['--control-active-border'] = theme.accent
   styles['--control-on-primary'] = theme.bg

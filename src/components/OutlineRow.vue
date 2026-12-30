@@ -51,6 +51,6 @@ defineProps({
 .outline-row.is-current {
   background: var(--control-active-bg);
   color: var(--control-text-active);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--control-text-active);
 }
 </style>

@@ -99,10 +99,9 @@ import { entriesForSurface, entryDisplayName } from '../composables/useReference
 import ActionButton from './ActionButton.vue'
 import OutlineRow from './OutlineRow.vue'
 
-// The rows paint with the chrome palette, except the selected one: the theme
-// accent stays its colour (S-022's e2e pins it), and a saturated accent reads on
-// the dark glass whatever the paper theme is. The paper theme's *text* colour
-// does not come here: bound to this drawer it was dark ink on dark glass.
+// The theme prop publishes --note-accent for the reference entries' selected
+// paint. The outline rows read no accent from it, and a chosen row's paint
+// comes from OutlineRow.vue.
 const props = defineProps({
   store: { type: Object, required: true },
   selectedId: { type: String, default: 'overview' },
@@ -296,17 +295,14 @@ function onRowKeydown(e, emitName, rowId) {
 }
 
 .notes-entry:hover,
-.notes-entry.selected,
 .reference-entry:hover,
 .reference-entry.selected {
   background: var(--note-hover-bg, transparent);
 }
 
-/* The panel sits on the paper surface, and its text follows the theme so the
-   rows stay legible. The shared row's is-current paint comes from
-   OutlineRow.vue, and this rule outranks it, so a selected section row keeps
-   the theme ink e2e/notes-view.spec.js pins. */
-.notes-list .notes-entry.selected,
+/* A selected reference entry keeps the theme accent (SPEC revision 17 trap 7):
+   the Characters and Glossary rows are a different list. OutlineRow.vue's
+   is-current rule paints the chosen outline rows. */
 .reference-entry.selected {
   background: var(--note-accent-bg, transparent);
   box-shadow: inset 2px 0 0 var(--note-accent, currentColor);

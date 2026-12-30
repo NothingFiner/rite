@@ -37,7 +37,7 @@
   background: var(--bg-base);
   --control-text: var(--text-primary);
   --control-text-hover: var(--text-primary);
-  --control-text-active: var(--accent);
+  --control-text-active: var(--text-primary);
   --control-bg: var(--input-bg);
   --control-border: var(--bg-glass-border);
   --control-border-hover: var(--accent);
