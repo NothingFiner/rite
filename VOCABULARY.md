@@ -60,6 +60,7 @@ word list, not a glossary.
 | "document" for the writer's text | **manuscript** for the text; **document** for the data object and the file | the UI tab says Manuscript, the model says `Document` — keep them apart in copy |
 | "AI", "the AI" in UI or code | **Assistant** (the feature), **model** (what generates), **LLM** (the integration, `llm_*`) | "AI" is a design-prose word; it is not a name for a component |
 | "mode" for a context scope | **scope** (the value), **Feedback Target** (the control's label) | `viewMode` already owns "mode" in `App.vue` |
+| "kind" for a button or control class | **class** — one of the five shared classes (`action-button`, `control-borderless`, `control-row`, `control-segment`, `accordion-header`) | "a kind of control is a control". The `kind` field on a reference entry and on a section is a different word, and keeps its name |
 
 ## Naming rules
 
@@ -75,3 +76,12 @@ word list, not a glossary.
    needs a new word adds it here first, in the same PR.
 5. **Do not rename shipped history.** `SPEC-5.17-notes.md` says "recap" because
    that is what was approved and built; the vocabulary applies to new work.
+
+## Spelling
+
+Write **colour** in prose, comments and identifiers. `useTheme.js` says
+`isColour` and the palette tests follow it, so this section records a practice
+that already holds rather than starting one.
+
+The CSS property stays `color`, which is the language's spelling and not a
+choice. A property name in a stylesheet is not prose.

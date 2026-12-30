@@ -1,6 +1,6 @@
-// The runtime leg of the kind audit (SPEC.md revision 15, S-183 and S-184).
+// The runtime leg of the class audit (SPEC.md revision 15, S-183 and S-184).
 //
-// What each button paints, rather than what it declares: first the kind on the
+// What each button paints, rather than what it declares: first the class on the
 // element, then the ink that element resolves against its own surface.
 
 import { test, expect } from '@playwright/test'
@@ -8,7 +8,7 @@ import { installTauriIpc } from './helpers/tauri-ipc.js'
 import { paragraph, referenceEntry, section } from './helpers/fixtures.js'
 
 const seededDoc = {
-  title: 'Button Kinds',
+  title: 'Button Classes',
   author: 'Author Name',
   authorContact: '',
   hasTOC: false,
@@ -57,21 +57,21 @@ async function openSurfaces(page) {
   await expect(page.locator('.llm-send-btn')).toBeVisible({ timeout: 5000 })
 }
 
-const KINDS = ['action-button', 'control-borderless', 'control-row', 'control-segment', 'accordion-header']
+const CLASSES = ['action-button', 'control-borderless', 'control-row', 'control-segment', 'accordion-header']
 const EXCEPTIONS = ['add-btn', 'color-swatch']
 const PANELS = ['.toolbar', '.activity-bar', '.drawer.left.open', '.llm-panel', '.references-view', '.history-view']
 
-const AUDIT = { KINDS, EXCEPTIONS, PANELS }
+const AUDIT = { CLASSES, EXCEPTIONS, PANELS }
 
-test('S-183: every button the app paints carries a shared kind', async ({ page }) => {
+test('S-183: every button the app paints carries a shared class', async ({ page }) => {
   await openApp(page)
   await openSurfaces(page)
 
-  const audit = await page.evaluate(({ KINDS, EXCEPTIONS }) => {
+  const audit = await page.evaluate(({ CLASSES, EXCEPTIONS }) => {
     const buttons = [...document.querySelectorAll('button')]
     const unclassified = buttons
       .filter((button) => {
-        const named = [...KINDS, ...EXCEPTIONS].some((kind) => button.classList.contains(kind))
+        const named = [...CLASSES, ...EXCEPTIONS].some((name) => button.classList.contains(name))
         return !named
       })
       .map((button) => button.className || button.textContent.trim().slice(0, 24) || button.tagName)
@@ -79,7 +79,7 @@ test('S-183: every button the app paints carries a shared kind', async ({ page }
   }, AUDIT)
 
   expect(audit.total, 'the tour found no buttons at all').toBeGreaterThan(20)
-  expect(audit.unclassified, `buttons with no kind: ${audit.unclassified.join(', ')}`).toEqual([])
+  expect(audit.unclassified, `buttons with no shared class: ${audit.unclassified.join(', ')}`).toEqual([])
 })
 
 const summarise = (label, entries) => {
@@ -88,7 +88,7 @@ const summarise = (label, entries) => {
 }
 
 const AUDIT_INK = async (page) => page.evaluate(({ EXCEPTIONS }) => {
-  // The ink a kind must paint, read from the token chain at the button itself.
+  // The ink a class must paint, read from the token chain at the button itself.
   // A probe resolves --control-text in that element's own context, so a panel
   // where every control drifted to the muted ink cannot look correct.
   const expectedInk = (button) => {
@@ -108,7 +108,7 @@ const AUDIT_INK = async (page) => page.evaluate(({ EXCEPTIONS }) => {
     // A primary paints the on-primary ink, the two exceptions draw a colour
     // or a plus sign, and a chosen control paints the accent.
     if (button.classList.contains('is-primary')) continue
-    if (EXCEPTIONS.some((kind) => button.classList.contains(kind))) continue
+    if (EXCEPTIONS.some((name) => button.classList.contains(name))) continue
     const chosen = button.classList.contains('active')
       || button.classList.contains('selected')
       || button.getAttribute('aria-pressed') === 'true'
