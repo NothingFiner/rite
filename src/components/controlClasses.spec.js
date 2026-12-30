@@ -1,9 +1,9 @@
-// The four control kinds, as the components publish them (SPEC.md revision 9,
+// The control classes, as the components publish them (SPEC.md revision 9,
 // S-123, S-124, S-126, S-127 and S-128).
 //
 // jsdom does not resolve a scoped <style> block, so the observable here is the
 // class a component puts on the element. That is the contract: the class picks
-// the kind, and the kind's colour comes from the tokens the surface publishes.
+// the class, and the class's colour comes from the tokens the surface publishes.
 // The computed-colour half of the story is e2e/control-layer.spec.js.
 
 import { describe, expect, it, vi } from 'vitest'
@@ -48,7 +48,7 @@ describe('segmented sets', () => {
       expect(segment.classes()).toContain('control-segment')
     }
 
-    // The selected segment is the one that reads as chosen, so the kind's
+    // The selected segment is the one that reads as chosen, so the class's
     // accent state has a single element to paint.
     const active = wrapper.findAll('.view-tabs .view-tab.active')
     expect(active).toHaveLength(1)

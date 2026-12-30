@@ -251,6 +251,7 @@ in this phase turns out to be a feature, it belongs in Phase 5 instead.
 | 6.8 | Never record a history checkpoint that has no delta | done (#50) |
 | 6.9 | Bug log (`BUGS.md`): stable `B-###` IDs, cross-referenced from commits and specs | done |
 | 6.10 | History navigation as an in-view panel, like References | open |
+| 6.11 | ESLint with one rule per structural convention, retiring the source-scanning audit tests | open — the project has no linter, so `buttonClassAudit.spec.js` is the only mechanism today |
 
 ### 6.8 — No checkpoint without a delta
 
