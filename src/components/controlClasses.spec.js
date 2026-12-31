@@ -20,9 +20,6 @@ import { doc, section } from '../composables/outlineFixtures.js'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(async () => null) }))
 
-const drawerItem = (wrapper, label) =>
-  wrapper.findAll('.activity-icons .activity-icon').find((b) => b.attributes('aria-label') === label)
-
 const formatButton = (wrapper, label) =>
   wrapper.findAll('.activity-format .activity-icon').find((b) => b.attributes('aria-label') === label)
 

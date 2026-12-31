@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import SearchPanel from './SearchPanel.vue'
 
 describe('SearchPanel', () => {
-  function factory(props = {}, emits = {}) {
+  function factory(props = {}) {
     return mount(SearchPanel, {
       props: { visible: true, ...props },
       attachTo: document.body,

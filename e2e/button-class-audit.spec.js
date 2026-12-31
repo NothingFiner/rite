@@ -1,11 +1,14 @@
 // The runtime leg of the class audit (SPEC.md revision 15, S-183 and S-184).
 //
 // What each button paints, rather than what it declares: first the class on the
-// element, then the ink that element resolves against its own surface.
+// element, then the ink that element resolves against its own surface. The class
+// list itself lives in src/constants/controlClasses.js, where the lint rule that
+// reads the source also gets it.
 
 import { test, expect } from '@playwright/test'
 import { installTauriIpc } from './helpers/tauri-ipc.js'
 import { paragraph, referenceEntry, section } from './helpers/fixtures.js'
+import { CONTROL_CLASSES, CONTROL_EXCEPTIONS } from '../src/constants/controlClasses.js'
 
 const seededDoc = {
   title: 'Button Classes',
@@ -57,11 +60,9 @@ async function openSurfaces(page) {
   await expect(page.locator('.llm-send-btn')).toBeVisible({ timeout: 5000 })
 }
 
-const CLASSES = ['action-button', 'control-borderless', 'control-row', 'control-segment', 'accordion-header']
-const EXCEPTIONS = ['add-btn', 'color-swatch']
 const PANELS = ['.toolbar', '.activity-bar', '.drawer.left.open', '.llm-panel', '.references-view', '.history-view']
 
-const AUDIT = { CLASSES, EXCEPTIONS, PANELS }
+const AUDIT = { CLASSES: CONTROL_CLASSES, EXCEPTIONS: CONTROL_EXCEPTIONS, PANELS }
 
 test('S-183: every button the app paints carries a shared class', async ({ page }) => {
   await openApp(page)

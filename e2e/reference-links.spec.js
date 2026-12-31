@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { paragraph, referenceEntry, section } from './helpers/fixtures.js'
-import { installTauriIpc, invoked } from './helpers/tauri-ipc.js'
+import { installTauriIpc } from './helpers/tauri-ipc.js'
 
 // End-to-end coverage for S-091, S-094, S-095 and S-096 of SPEC.md revision 5.
 //

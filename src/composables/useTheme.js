@@ -34,14 +34,6 @@ const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/
 
 const themes = THEMES
 
-function isLightColor(hex) {
-  const r = parseInt(hex.slice(1, 3), 16)
-  const g = parseInt(hex.slice(3, 5), 16)
-  const b = parseInt(hex.slice(5, 7), 16)
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-  return luminance > 0.6
-}
-
 // Math.min and Math.max propagate NaN, so an unparsable index reads as the
 // first preset.
 function clampThemeIndex(index) {
@@ -103,10 +95,14 @@ export function useTheme(viewModeRef) {
   // two fields may repeat a colour. When the choice completes a preset,
   // editorTheme moves onto it so the index keeps matching the refs.
   function applyColourChoice(colourRef, hex) {
+    // The comparison is the ref object, which names the field. It is not the
+    // value the ref holds, which the rule assumes.
+    /* eslint-disable vue/no-ref-as-operand */
     const heldElsewhere =
       (hex === editorBg.value && colourRef !== editorBg) ||
       (hex === editorText.value && colourRef !== editorText) ||
       (hex === editorAccent.value && colourRef !== editorAccent)
+    /* eslint-enable vue/no-ref-as-operand */
     if (heldElsewhere) return
     colourRef.value = hex
     if (matchedPreset.value !== -1) editorTheme.value = matchedPreset.value

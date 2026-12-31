@@ -251,7 +251,7 @@ in this phase turns out to be a feature, it belongs in Phase 5 instead.
 | 6.8 | Never record a history checkpoint that has no delta | done (#50) |
 | 6.9 | Bug log (`BUGS.md`): stable `B-###` IDs, cross-referenced from commits and specs | done |
 | 6.10 | History navigation as an in-view panel, like References | open |
-| 6.11 | ESLint with one rule per structural convention, retiring the source-scanning audit tests | open — the project has no linter, so `buttonClassAudit.spec.js` is the only mechanism today |
+| 6.11 | ESLint with one rule per structural convention, retiring the source-scanning audit tests | partly — ESLint 10 flat config, `npm run lint`, a `lint` layer in the workflow and `rite/control-classes` have landed; `buttonClassAudit.spec.js` is retired. The other conventions still have no rule |
 
 ### 6.8 — No checkpoint without a delta
 
@@ -337,6 +337,36 @@ marker are already pinned by 5.12 and the accessibility pass.
 
 The rail icon for History draws attention to a control that should not exist
 once the panel is structural. Treat it as part of this item, not a separate one.
+
+### 6.11 — A convention is a rule
+
+`npm run lint` runs ESLint 10 in its flat config, on `@eslint/js` plus
+`eslint-plugin-vue`'s essential set. The set stops at essential because the full
+one is 869 warnings of pure formatting — `vue/max-attributes-per-line` alone
+accounts for 378 — and a rule nobody reads is a rule that hides the forty-six that
+matter. Two rules are off with reasons in `eslint.config.js`: the store reaches
+every panel as a prop and a component mutates a field of it, and Toaster and
+Toolbar are named after the surface they draw.
+
+The reason lint is a workflow layer rather than a habit is that a source-scanning
+test can only name a list. `buttonClassAudit.spec.js` read every `.vue` file with
+`import.meta.glob('?raw')`, matched `<button>` tags with a regular expression and
+reported offenders as `Component.vue :: no class`. It was the only mechanism
+enforcing that convention, and it failed a file the coder had not touched. The
+rule that replaces it, `scripts/eslint-rules/controlClasses.js`, reports the
+element and its line in the same pass as every other lint error.
+
+So a convention that is structural becomes a rule, and the part that needs a
+browser — what colour a control resolves to, how tall it is — stays in `e2e/`.
+`e2e/button-class-audit.spec.js` therefore keeps its share of S-183 while the
+source leg is gone; both mechanisms read one list, from
+`src/constants/controlClasses.js`.
+
+What is left on this item: the other conventions have no rule yet. Candidates, in
+the order they have actually cost a debugging session: a Tauri `invoke` call
+outside the composable that owns the command, a `localStorage` access outside the
+`try` that guards it, and a `<button>` that paints a colour instead of using a
+token.
 
 ## Not on the roadmap
 

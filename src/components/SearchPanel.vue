@@ -12,7 +12,7 @@
           autocorrect="off"
           autocapitalize="off"
           spellcheck="false"
-          @keydown.enter.prevent="findNext"
+          @keydown.enter.exact.prevent="findNext"
           @keydown.shift.enter.prevent="findPrev"
         />
       </FormField>

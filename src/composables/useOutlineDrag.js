@@ -41,7 +41,7 @@ export function reorderedIds(ids, draggedId, toAfterId) {
   const result =
     toAfterId === null
       ? [draggedId, ...without]
-      : without.flatMap((id, index) =>
+      : without.flatMap((id) =>
           id === toAfterId ? [id, draggedId] : [id],
         )
   // If toAfterId isn't in the list (shouldn't happen — the target row exists)

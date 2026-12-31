@@ -76,13 +76,13 @@ export function useSectionFormat() {
         const parsed = JSON.parse(raw)
         sectionFormat.value = { ...defaultFormat(), ...parsed }
       }
-    } catch {}
+    } catch { /* storage is unavailable, so the defaults stand */ }
   }
 
   function savePrefs() {
     try {
       localStorage.setItem('rite-section-format', JSON.stringify(sectionFormat.value))
-    } catch {}
+    } catch { /* storage is unavailable, so the format lasts this session */ }
   }
 
   function setFormat(updates) {

@@ -79,13 +79,13 @@ export function useLlmSettings() {
         const parsed = JSON.parse(raw)
         settings.value = { ...defaultSettings(), ...parsed }
       }
-    } catch {}
+    } catch { /* storage is unavailable, so the defaults stand */ }
   }
 
   function savePrefs() {
     try {
       localStorage.setItem('rite-llm-settings', JSON.stringify(settings.value))
-    } catch {}
+    } catch { /* storage is unavailable, so the settings last this session */ }
   }
 
   function setSettings(updates) {

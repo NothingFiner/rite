@@ -399,7 +399,6 @@ function onKeydown(e) {
     if (inFresh) {
 // Lock the title, focus the first paragraph, and sync. The rename reaches undo as
 // an autosave delta, not an in-memory entry.
-      const sectionId = sectionEl.dataset.sectionId
       lockFreshSection()
       let next = sectionEl.nextElementSibling
       while (next && !next.classList?.contains('paragraph')) {
@@ -540,7 +539,7 @@ function onKeydown(e) {
     const baselineIdx = baseline
       ? baseline.findIndex(b => b.kind === 'paragraph' && b.paragraph.id === para.dataset.paraId)
       : -1
-    let indent = 0
+    let indent
     if (baselineIdx !== -1) {
       const bakedIndent = baseline[baselineIdx].paragraph.firstLineIndent
       indent = typeof bakedIndent === 'number'

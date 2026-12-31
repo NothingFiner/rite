@@ -24,6 +24,15 @@ setup: npm ci && npx playwright install chromium
 #   parser: junit      -> reads `report` (path relative to repo root, so make the command write there)
 #   parser: cargo-text -> parses `test name ... ok|FAILED|ignored` lines from stdout (stable cargo test has no junit)
 test_layers:
+  # Lint first. It is the cheapest layer, at about five seconds. It also sees defects
+  # the suites below cannot see, such as an unused binding or an undefined global. It
+  # runs the project's own rules from scripts/eslint-rules/, so a structural
+  # convention is checked whenever the coder saves a file.
+  - name: lint
+    cmd: npx eslint . --format junit --output-file .workflow-out/lint.xml
+    parser: junit
+    report: .workflow-out/lint.xml
+
   - name: unit
     cmd: npx vitest run --reporter=junit --outputFile=.workflow-out/unit.xml
     parser: junit
@@ -78,6 +87,11 @@ protected_paths:
   - "src-tauri/tests/**"
   - "vitest.config.js"
   - "playwright.config.js"
+  - "eslint.config.js"
+  - "scripts/eslint-rules/**"
+  # The class list the lint rule and the browser audit both read. Adding a class is
+  # a design decision, so it is not the coder's to add one and reach green.
+  - "src/constants/controlClasses.js"
   - ".github/**"
   - ".workflow/**"
   - "SPEC.md"
@@ -105,6 +119,9 @@ readonly_mounts:
   - "src-tauri/tests"
   - "vitest.config.js"
   - "playwright.config.js"
+  - "eslint.config.js"
+  - "scripts/eslint-rules"
+  - "src/constants/controlClasses.js"
   - ".github"
 
 # Coding standards the coder reads before it writes code.

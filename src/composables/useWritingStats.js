@@ -46,7 +46,7 @@ function baselineStorageKey(docKey) {
 // Stored as JSON so the day and the count travel in one value; anything that
 // does not parse back to {date, finite count} is treated as "no baseline yet".
 function readBaseline(docKey) {
-  let raw = null
+  let raw
   try {
     raw = window.localStorage.getItem(baselineStorageKey(docKey))
   } catch (error) {
@@ -69,7 +69,7 @@ function readBaseline(docKey) {
 // non-numeric all mean "no target set" — an unset preference is a state, not
 // an error.
 function readTarget() {
-  let raw = null
+  let raw
   try {
     raw = window.localStorage.getItem(TARGET_KEY)
   } catch (error) {

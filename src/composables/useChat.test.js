@@ -114,12 +114,6 @@ function emitToken(token) {
     listenHandlers['llm-token']({ payload: { token } })
   }
 }
-function emitError(message) {
-  if (listenHandlers['llm-error']) {
-    listenHandlers['llm-error']({ payload: { message } })
-  }
-}
-
 // --- documentToText --------------------------------------------------------
 
 describe('documentToText', () => {
