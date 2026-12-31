@@ -70,11 +70,9 @@ pub fn document_to_docx(doc: &Document) -> Vec<u8> {
     zip.start_file("word/styles.xml", options).expect("start styles");
     zip.write_all(styles_xml.as_bytes()).expect("write styles");
 
-    let buf = zip
-        .finish()
+    zip.finish()
         .expect("finalize zip")
-        .into_inner();
-    buf
+        .into_inner()
 }
 
 /// Build `word/document.xml`: a heading paragraph per section (Chapter →

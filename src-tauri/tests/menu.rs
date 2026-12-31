@@ -311,7 +311,7 @@ fn s_012_should_own_undo_and_redo_with_their_accelerators() {
     let edit = definition().edit;
 
     assert_eq!(
-        edit.get(0),
+        edit.first(),
         Some(&MenuNode::Item {
             id: "undo",
             label: "Undo",

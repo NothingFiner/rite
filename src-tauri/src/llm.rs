@@ -485,7 +485,7 @@ fn drain_sse_buffer(buffer: &str) -> (Vec<SseEvent>, String) {
     let mut leftover = String::new();
     for line in buffer.split_inclusive('\n') {
         if line.ends_with('\n') {
-            let line_text = &line[..line.len() - 1];
+            let line_text = line.strip_suffix('\n').unwrap_or(line);
             if let Some(event) = parse_sse_line(line_text) {
                 events.push(event);
             }

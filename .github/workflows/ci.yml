@@ -64,6 +64,13 @@ jobs:
           # dependencies change.
           key: ${{ runner.os }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
 
+      - name: Run clippy
+        # `--all-targets` includes the `tests/` integration files and the inline
+        # `#[cfg(test)]` modules. CI can lint those. The headless workflow locks
+        # them against the coding agent, so a run cannot reach them (see
+        # config.yaml). A warning in test code is therefore fixed here.
+        run: cargo clippy --all-targets -- -D warnings
+
       - name: Run cargo test
         run: cargo test
 

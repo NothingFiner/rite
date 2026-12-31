@@ -23,6 +23,7 @@ setup: npm ci && npx playwright install chromium
 # Each layer: a command, plus how to read its results.
 #   parser: junit      -> reads `report` (path relative to repo root, so make the command write there)
 #   parser: cargo-text -> parses `test name ... ok|FAILED|ignored` lines from stdout (stable cargo test has no junit)
+#   parser: exit-code  -> for a layer that runs no tests. One result, named after the layer, from the exit status
 test_layers:
   - name: unit
     cmd: npx vitest run --reporter=junit --outputFile=.workflow-out/unit.xml
@@ -33,6 +34,19 @@ test_layers:
     cwd: src-tauri
     cmd: cargo test
     parser: cargo-text
+
+  # Clippy, on the crate's own code only. `--all-targets` would also lint `tests/`
+  # and the `#[cfg(test)]` modules, which `test_regions` and `protected_paths` lock
+  # against the coder. A warning there is a red it is forbidden to clear, so the run
+  # would burn every iteration on it. CI runs the wider command.
+  - name: clippy
+    cwd: src-tauri
+    cmd: cargo clippy -- -D warnings
+    parser: exit-code
+
+  # No `cargo fmt --check` layer, on purpose. It reports 177 diffs today, and
+  # rustfmt rewrites the `#[cfg(test)]` regions that `test_regions` hashes. Every
+  # run would then start with the test lock already broken.
 
   - name: e2e
     cmd: PLAYWRIGHT_JUNIT_OUTPUT_FILE=.workflow-out/e2e.xml npx playwright test --reporter=junit

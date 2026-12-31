@@ -658,6 +658,23 @@ def skip_reason(layer, reuse, prev_status, red_layers, cfg):
     return None
 
 
+def parse_layer(layer, text, report, rc, name):
+    """Read one layer's result, by whichever parser the layer names.
+
+    `junit` and `cargo-text` read the tests the layer ran. `exit-code` is for a layer
+    that runs no tests at all — clippy is the case: it has no report format and its
+    output is prose. Such a layer reports exactly one result, named after itself, and
+    the command's exit status is that result. Without this, a green clippy layer would
+    look like a layer that ran no tests, which the caller treats as a broken baseline.
+    """
+    parser = layer.get("parser", "junit")
+    if parser == "junit":
+        return parse_junit(report)
+    if parser == "cargo-text":
+        return parse_cargo(text)
+    return [(name, "passed" if rc == 0 else "failed")]
+
+
 def run_layers(cfg, timeout_s, live=False, prev_status=None, reuse=None):
     """Run each layer, optionally reusing one whose result cannot have changed.
 
@@ -706,7 +723,7 @@ def run_layers(cfg, timeout_s, live=False, prev_status=None, reuse=None):
         if not live:
             logfile.write_text(text)
 
-        parsed = parse_junit(report) if layer.get("parser", "junit") == "junit" else parse_cargo(text)
+        parsed = parse_layer(layer, text, report, rc, name)
         tests += [(f"{name}::{tid}", st) for tid, st in parsed]
         bad = [f"{name}::{tid}" for tid, st in parsed if st != "passed"]  # skipped counts as not green
         if rc != 0 and not bad:
