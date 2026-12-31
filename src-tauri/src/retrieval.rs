@@ -1034,7 +1034,7 @@ mod tests {
     fn embeddings_request_body_emits_an_array_even_for_one_text() {
         // A single text still becomes `input: [text]` so the return shape
         // (one vector per input) is uniform for callers.
-        let body = embeddings_request_body("m", &vec!["solo".to_string()]);
+        let body = embeddings_request_body("m", &["solo".to_string()]);
         assert_eq!(body["input"].as_array().unwrap().len(), 1);
     }
 

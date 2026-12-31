@@ -148,7 +148,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::new())
-        .menu(|app| app_menu(app))
+        .menu(app_menu)
         .setup(|app| {
             // The spell-checker's document tag is read through `with_webview`,
             // which is delivered on the event loop rather than inline, so it is

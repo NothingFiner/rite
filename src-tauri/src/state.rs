@@ -344,7 +344,7 @@ impl AppState {
         inverted.reverse();
 
         let mut doc = self.document.lock().map_err(|e| e.to_string())?;
-        apply_doc_ops(&mut *doc, &inverted)?;
+        apply_doc_ops(&mut doc, &inverted)?;
 
         let mut index = self.history_index.lock().unwrap();
         *index = new_index;
@@ -364,11 +364,20 @@ impl AppState {
         };
 
         let mut doc = self.document.lock().map_err(|e| e.to_string())?;
-        apply_doc_ops(&mut *doc, &ops)?;
+        apply_doc_ops(&mut doc, &ops)?;
 
         let mut index = self.history_index.lock().unwrap();
         *index += 1;
         Ok(true)
+    }
+}
+
+/// The same state `new` builds, so `AppState::default()` means what the builder
+/// call site means by `AppState::new()` rather than the empty value a derived
+/// Default would give.
+impl Default for AppState {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

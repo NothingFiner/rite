@@ -328,7 +328,7 @@ fn build_opf(identifier: &str, title: &str, author: &str, sections: &[(String, S
         opf.push_str("<item id=\"");
         opf.push_str(id);
         opf.push_str("\" href=\"");
-        opf.push_str(&href);
+        opf.push_str(href);
         opf.push_str("\" media-type=\"application/xhtml+xml\"/>\n");
     }
     opf.push_str("</manifest>\n");

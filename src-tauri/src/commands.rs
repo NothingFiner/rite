@@ -646,7 +646,7 @@ pub fn diff_against_current(
         history::reconstruct_version(&timestamp, &history_records)?
     };
     let current = state.document.lock().map_err(|e| e.to_string())?;
-    Ok(diff::compute_diff(&past, &*current))
+    Ok(diff::compute_diff(&past, &current))
 }
 
 /// Clone the current last_path, or error if the document has never been saved

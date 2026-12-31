@@ -802,7 +802,7 @@ pub fn menu_event(menu_item_id: &str) -> Option<MenuEvent> {
         .find_map(|node| match node {
             MenuNode::Item { id, .. } if *id == menu_item_id => Some(MenuEvent {
                 name: MENU_EVENT_NAME,
-                id: *id,
+                id,
             }),
             _ => None,
         })

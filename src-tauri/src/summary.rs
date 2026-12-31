@@ -410,9 +410,7 @@ pub fn build_document_summary_entry(
     stored: Option<&SectionSummary>,
     doc: &Document,
 ) -> Option<DocumentSummaryEntry> {
-    let Some(stored) = stored else {
-        return None;
-    };
+    let stored = stored?;
     Some(DocumentSummaryEntry {
         summary: stored.summary.clone(),
         stale: stored.section_hash != document_text_hash(doc),

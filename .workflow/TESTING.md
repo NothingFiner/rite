@@ -18,6 +18,13 @@ One sentence may have several tests; every sentence needs at least one.
 | rust | `src-tauri/tests/*.rs` (integration tests only, never inline `#[cfg(test)]`) | `cargo test` |
 | e2e | `e2e/**/*.spec.js` | `npx playwright test` |
 
+`clippy` (`cargo clippy -- -D warnings`) is a fifth layer, also not a test layer: it
+reports one result named after itself, from the exit status. It lints the crate and
+its binary only. `--all-targets` would reach into `tests/` and the `#[cfg(test)]`
+modules, which are locked against the coding agent — a warning there is a red the
+coder is forbidden to fix, and CI catches it instead. Write test code that clippy
+accepts, because nothing in the run can repair it.
+
 The project is plain JavaScript (no `tsconfig.json`, no `typescript` dependency),
 so new tests are `.js`. Vitest's include glob (`src/**`) already picks up both
 `.test.js` and `.spec.js`, and both patterns are in `protected_paths`.

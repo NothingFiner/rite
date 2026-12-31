@@ -350,10 +350,11 @@ pub fn reconstruct_version(target_ts: &str, history: &[HistoryRecord]) -> Result
     // the later of two equal-timestamp snapshots.
     let mut best: Option<usize> = None;
     for (i, record) in history.iter().enumerate() {
-        if matches!(record, HistoryRecord::Snapshot { .. }) && record.timestamp() <= target_ts {
-            if best.map_or(true, |b| record.timestamp() >= history[b].timestamp()) {
-                best = Some(i);
-            }
+        if matches!(record, HistoryRecord::Snapshot { .. })
+            && record.timestamp() <= target_ts
+            && best.map_or(true, |b| record.timestamp() >= history[b].timestamp())
+        {
+            best = Some(i);
         }
     }
     let snap_idx = best.ok_or_else(|| format!("no snapshot at or before {}", target_ts))?;
@@ -562,7 +563,7 @@ mod tests {
             references: crate::references::References::default(),
         };
         write_rite_file(&tmp.base(), file.clone()).unwrap();
-        let json = fs::read_to_string(&tmp.base()).unwrap();
+        let json = fs::read_to_string(tmp.base()).unwrap();
         let back = read_rite_file(&json).unwrap();
         assert_eq!(back.schema_version, CURRENT_RITE_SCHEMA_VERSION);
         assert_eq!(back.document, file.document);
@@ -795,7 +796,7 @@ mod tests {
         let tmp = TempDir::new("stamp");
         let file = make_rite_file(0);
         write_rite_file(&tmp.base(), file).unwrap();
-        let json = fs::read_to_string(&tmp.base()).unwrap();
+        let json = fs::read_to_string(tmp.base()).unwrap();
         // The on-disk JSON literally carries the stamped camelCase field.
         let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
         assert_eq!(parsed["schemaVersion"], CURRENT_RITE_SCHEMA_VERSION);
@@ -907,7 +908,7 @@ mod tests {
         .to_string();
         let file = read_rite_file(&v1_json).unwrap();
         let file = migrate_rite_file(file).unwrap();
-        assert_eq!(file.document.sections[0].hidden, false);
+        assert!(!file.document.sections[0].hidden);
         assert_eq!(file.document.sections[0].title, "One");
         let migrated = migrate_rite_file(file).unwrap();
         assert_eq!(migrated.schema_version, 1);

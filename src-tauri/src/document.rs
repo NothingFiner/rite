@@ -1451,7 +1451,7 @@ mod tests {
             after_id: Some("p1".to_string()),
             old: create_paragraph("p2", "two"),
         };
-        apply_doc_ops(&mut doc, &[op.clone()]).unwrap();
+        apply_doc_ops(&mut doc, std::slice::from_ref(&op)).unwrap();
         // p2 removed
         assert_eq!(doc.sections[0].paragraphs.len(), 2);
         assert_eq!(doc.sections[0].paragraphs[0].id, "p1");
