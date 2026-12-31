@@ -25,15 +25,17 @@ sentence ID it contradicts.
   belongs to (`5.17`). If it breaks no sentence, say so — that is how a missing
   sentence gets found.
 - A fix commit names its `B-ID` in the subject, the way a feature commit names
-  its roadmap item.
+  its roadmap item, and sets that entry's status in the same commit. Nothing else
+  will: `f65979a` names both of the first two, and this index said `open` for
+  seven weeks.
 - Status is `open`, `fixed (commit)`, or `not a bug (why)`.
 
 ## Index
 
 | ID | Bug | Status | Area |
 |---|---|---|---|
-| B-001 | Notes scope sends the manuscript instead of the notes | open | assistant / notes |
-| B-002 | Deleting a section drops its note; the orphaned draft stays empty | open | notes / store |
+| B-001 | Notes scope sends the manuscript instead of the notes | fixed (f65979a) | assistant / notes |
+| B-002 | Deleting a section drops its note; the orphaned draft stays empty | fixed (f65979a) | notes / store |
 | B-003 | An unnamed chapter had a blank row in the Notes list | fixed (6b20319) | notes / titles |
 | B-004 | A generated summary is shown beside the note with no label saying which is which | fixed (d5ca2c2) | notes / vocabulary |
 | B-005 | The References view hides the whole activity bar | fixed (d5ca2c2) | references / drawer |
@@ -44,7 +46,7 @@ sentence ID it contradicts.
 
 ## B-001 — Notes scope sends the manuscript instead of the notes
 
-**Status:** open — needs a spec (breaks `S-009`).
+**Status:** fixed (f65979a) — `useChat.js:426` builds the context with `notesToText`, `documentToText` refuses the scope at `:147`, and `effectiveScope` lists `notes` at `:361`, so a selection cannot override it. `useChat.test.js` carries five tests on the path: S-002 through S-006.
 **Layer:** unit (`src/composables/useChat.js`), plus the drawer option.
 
 **Symptom.** Choosing Feedback Target → **Notes** and sending does not include the
@@ -82,7 +84,7 @@ returns the record `notesToText` takes.
 
 ## B-002 — Deleting a section drops its note
 
-**Status:** open — needs a spec (breaks `S-007`).
+**Status:** fixed (f65979a) — `document.js:112` orphans from the pre-deletion document, then commits through `update_notes`. `useDocument.test.js` pins the move at `S-012`.
 **Layer:** store (`src/stores/document.js`), Rust (`delete_section`).
 
 **Symptom.** Delete a section that has a note and the note is gone. The
