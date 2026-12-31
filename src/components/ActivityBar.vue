@@ -66,7 +66,7 @@
 </template>
 
 <script setup>
-import { computed, h, Transition, TransitionGroup } from 'vue'
+import { computed, h } from 'vue'
 import ActionButton from './ActionButton.vue'
 import { isDrawerModeAllowedIn } from '../constants/drawerVisibility.js'
 

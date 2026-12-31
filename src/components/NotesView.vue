@@ -148,13 +148,14 @@ const props = defineProps({
   references: { type: Object, default: () => ({ entries: [] }) },
 })
 
-const emit = defineEmits(['select', 'jump', 'open-reference'])
+const emit = defineEmits(['jump', 'open-reference'])
 
 // The pane starts on the prop's entry and follows it when the parent moves it.
 const selectedEntryId = ref(props.entryId)
 
-// Row clicks move the ref directly. A prop change runs the commit-before-move
-// rule that selectEntry applies (SPEC.md 5.20a).
+// The selected entry arrives as a prop. A prop change runs the
+// commit-before-move rule, because a closing session's draft belongs to the
+// entry it was written on (SPEC.md 5.20a).
 watch(
   () => props.entryId,
   (entryId) => {
@@ -316,16 +317,6 @@ function commitDirtyDraft() {
   if (draftText.value === noteText.value) return
   props.store.notes = writeNote(props.store.notes, selectedEntry.value.id, draftText.value)
   props.store.markModified?.()
-}
-
-function selectEntry(entryId) {
-  // A closing session belongs to the previous entry, so its draft lands on
-  // that entry before the selection moves (SPEC.md 5.17).
-  commitDirtyDraft()
-  isEditing.value = false
-  noteDraftUndo.end()
-  selectedEntryId.value = entryId
-  emit('select', entryId)
 }
 
 // The check commits the draft for the still-selected entry, then ends the

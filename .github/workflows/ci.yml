@@ -21,6 +21,7 @@
 #                   e2e suite drives http://localhost:1420 via Playwright's
 #                   `webServer` config, which boots `npm run dev`. See
 #                   playwright.config.js and e2e/app.spec.js.
+#   4. lint: ESLint over src, e2e and scripts, with the project's own rules.
 
 name: CI
 
@@ -128,3 +129,31 @@ jobs:
         # http://localhost:1420 and runs the chromium project headless against
         # it. No bundled Tauri app and no display server are required.
         run: npm run test:e2e
+
+  # Lint runs as its own job rather than as a step inside `frontend` so a
+  # formatting-class failure is not reported as a test failure. Same Node 24
+  # and npm 11 constraint as the frontend job: `npm ci` needs the lockfile
+  # version npm 11 writes.
+  lint:
+    name: Lint (ESLint)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        # Includes `scripts/eslint-rules/`, the project's own rules: one per
+        # structural convention (a <button> names a shared class, and more as
+        # they are written). Those rules are what make the conventions visible
+        # at edit time instead of at test time.
+        run: npm run lint

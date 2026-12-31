@@ -191,12 +191,11 @@ export function documentToText(doc, scope, selectionText = '', sectionId = null)
         }
       }
     }
-    // Fallback: first section-title block.
-    chapterIndex = 0
+    // Fallback: first section-title block. It is the first chapter when it is a
+    // chapter at all, so the index is 1 without a counter.
     for (const block of blocks) {
       if (block.kind === 'section-title') {
-        const isChapter = block.sectionType === 'chapter'
-        const displayIndex = isChapter ? ++chapterIndex : null
+        const displayIndex = block.sectionType === 'chapter' ? 1 : null
         return sectionToText(block, displayIndex)
       }
     }

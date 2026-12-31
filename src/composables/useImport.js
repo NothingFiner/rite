@@ -66,12 +66,12 @@ export function deduplicateSectionTitle(title, sectionType) {
   // string is just the prefix repeated. Must be checked BEFORE the
   // prefix+subtitle case, otherwise the second "Chapter 2" would be captured
   // as if it were a real subtitle.
-  if (/^chapter\s+\d+\s*[:\-]\s*chapter\s+\d+$/i.test(trimmed)) return ''
+  if (/^chapter\s+\d+\s*[:-]\s*chapter\s+\d+$/i.test(trimmed)) return ''
   // Just the prefix with no subtitle: "Chapter 2" — nothing real to keep, so
   // the renderer shows only the derived "Chapter N".
   if (/^chapter\s+\d+$/i.test(trimmed)) return ''
   // Prefix + real subtitle: "Chapter 2: The Beginning" → "The Beginning".
-  const prefixAndSubtitle = trimmed.match(/^chapter\s+\d+\s*[:\-]\s*(.+)$/i)
+  const prefixAndSubtitle = trimmed.match(/^chapter\s+\d+\s*[:-]\s*(.+)$/i)
   if (prefixAndSubtitle) return prefixAndSubtitle[1].trim()
 
   // No recognizable chapter prefix (e.g. "The Beginning" or anything custom)

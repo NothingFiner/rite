@@ -18,6 +18,23 @@ One sentence may have several tests; every sentence needs at least one.
 | rust | `src-tauri/tests/*.rs` (integration tests only, never inline `#[cfg(test)]`) | `cargo test` |
 | e2e | `e2e/**/*.spec.js` | `npx playwright test` |
 
+`lint` (`npx eslint .`) is a fourth layer in `.workflow/config.yaml`. It is not a
+test layer: its results carry a file and a rule rather than an S-ID, so nothing in
+`SPEC.md` is traced by it. It exists so that a defect the three suites cannot see —
+an unused binding, an undefined global, a template calling a method the component no
+longer exposes — turns the run red at the point the file is saved.
+
+### A convention is a rule, not a test
+
+A test that reads source text with `import.meta.glob` and a regular expression can
+only say "some file in the tree violates this". It reports a list, it names no line,
+and it fails a file the coder never touched. Prefer an ESLint rule under
+`scripts/eslint-rules/`, registered in `eslint.config.js`: it reports the element
+and its line, it runs on every file, and the browser leg of the same convention
+belongs in `e2e/` where a value can actually be resolved. `rite/control-classes`
+(SPEC.md revision 15, S-183) is the worked example, and the list it shares with
+`e2e/button-class-audit.spec.js` lives in `src/constants/controlClasses.js`.
+
 The project is plain JavaScript (no `tsconfig.json`, no `typescript` dependency),
 so new tests are `.js`. Vitest's include glob (`src/**`) already picks up both
 `.test.js` and `.spec.js`, and both patterns are in `protected_paths`.

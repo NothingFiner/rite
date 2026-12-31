@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { ref, nextTick } from 'vue'
 import { useFocusMode } from './useFocusMode.js'
 

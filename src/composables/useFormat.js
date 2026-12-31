@@ -97,7 +97,6 @@ export function useFormat(editorRef, markModified) {
     const sel = window.getSelection()
     if (!sel.rangeCount) return null
 
-    const range = sel.getRangeAt(0)
     const startNode = sel.anchorNode
     const endNode = sel.focusNode
     if (!startNode || !endNode) return null
@@ -219,14 +218,14 @@ export function useFormat(editorRef, markModified) {
         const found = fontOptions.find(opt => opt.label === f)
         if (found) editorFont.value = found.family
       }
-    } catch {}
+    } catch { /* storage is unavailable, so the default font stands */ }
   }
 
   function savePrefs() {
     try {
       const found = fontOptions.find(opt => opt.family === editorFont.value)
       if (found) localStorage.setItem('rite-font', found.label)
-    } catch {}
+    } catch { /* storage is unavailable, so the font lasts this session */ }
   }
 
   function setFont(family) {

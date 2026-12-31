@@ -54,7 +54,6 @@ export function useKeyboardShortcuts({
   leftDrawerMode,
   addExpanded,
   editorRef,
-  onInsertSection,
   // Optional-chained, like the picker: App.vue wires focus mode, the mocks may
   // omit parts of it, and an absent one means none of its behaviour applies.
   focusMode,
