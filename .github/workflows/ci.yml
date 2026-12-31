@@ -1,26 +1,38 @@
-# CI pipeline for Rite (Tauri v1 + Rust + Vue 3).
+# CI pipeline for Rite (Tauri v2 + Rust + Vue 3).
 #
-# Staged for when a remote git host is added: this workflow is committed on a
-# feature branch and is intentionally NOT pushed or wired to a remote yet. Once
-# the repository is published to a git host (e.g. GitHub), pushes/PRs targeting
-# `main` and `development` will start triggering these jobs automatically — no
-# further edits should be required.
+# Runner choice is per job, and only one job needs macOS:
 #
-# Runner choice: `macos-latest`. Rite targets macOS (Tauri v1 with
-# `macos-private-api`). Building/testing Tauri v1's Rust crate on Linux would
-# require pulling in webkit2gtk system dependencies, which is fragile and
-# drifts from the supported target platform. macOS runners match the dev and
-# target platform and avoid that class of system-dependency headaches.
+#   rust     `macos-latest`. Rite ships for macOS (`macos-private-api`, and an
+#            `objc` NSUserDefaults flip for continuous spellcheck), so the crate
+#            is only fully compiled on that target. On Linux the
+#            `#[cfg(not(target_os = "macos"))]` stand-ins compile instead, which
+#            is a green that nobody ships.
+#
+#   the rest `ubuntu-latest`. None of them touches the platform. Vitest runs in
+#            jsdom, `vite build` is a bundler, and Playwright drives chromium
+#            against the Vite dev server with the Tauri IPC mocked in the page.
+#
+# The reason to stop putting everything on macOS is capacity. GitHub's macOS arm64
+# pool is short. A job that cannot acquire a runner is cancelled. That happens
+# after about fifteen minutes, with no step having run. The annotation says so:
+#
+#   The job was not acquired by Runner of type hosted even after multiple attempts.
+#   Due to capacity constraints, jobs targeting macOS arm64 runners may experience
+#   longer queue times.
+#
+# Every red run on 2026-12-21 and 2026-12-30/31 was that, not a failing test. One
+# macOS job instead of four is four times less exposure to it.
 #
 # Jobs:
-#   1. rust       — cargo test in src-tauri (toolchain pinned to stable, which
-#                   satisfies `rust-version = "1.70"` in src-tauri/Cargo.toml).
-#   2. frontend  — vitest run + vite build.
-#   3. e2e       — Playwright against the Vite dev server (chromium, headless).
-#                   No bundled Tauri app and no display are required: the
-#                   e2e suite drives http://localhost:1420 via Playwright's
-#                   `webServer` config, which boots `npm run dev`. See
-#                   playwright.config.js and e2e/app.spec.js.
+#   1. rust       cargo test + clippy in src-tauri. The stable toolchain satisfies
+#                 `rust-version = "1.70"` in src-tauri/Cargo.toml.
+#   2. frontend   vitest run + vite build.
+#   3. e2e        Playwright against the Vite dev server, chromium and headless.
+#                 No bundled Tauri app and no display are required. The suite
+#                 drives http://localhost:1420 through Playwright's `webServer`
+#                 config, which boots `npm run dev`. See playwright.config.js
+#                 and e2e/app.spec.js.
+#   4. lint       ESLint over src, e2e and scripts.
 
 name: CI
 
@@ -33,7 +45,11 @@ on:
 jobs:
   rust:
     name: Rust tests
+    # The only job that has to be macOS: see the header.
     runs-on: macos-latest
+    # A cold crate build is ~4 minutes. The ceiling is here so a hung test fails
+    # in minutes rather than sitting in the 360-minute default.
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: src-tauri
@@ -76,7 +92,8 @@ jobs:
   # the same reason. Do not lower this without regenerating the lockfile.
   frontend:
     name: Frontend tests and build
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -99,7 +116,8 @@ jobs:
 
   e2e:
     name: End-to-end tests (Playwright)
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -118,9 +136,9 @@ jobs:
         # `npm ci` installs the @playwright/test runner, but the browser binary
         # itself is not shipped with the npm package and must be fetched
         # separately. We only need chromium (the single project configured in
-        # playwright.config.js). `--with-deps` is a no-op on macOS (it is
-        # intended for apt-based Linux), so we omit it.
-        run: npx playwright install chromium
+        # playwright.config.js). `--with-deps` installs the apt libraries a
+        # headless chromium needs on this image.
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright e2e suite
         # `npm run test:e2e` invokes `playwright test`, whose config
